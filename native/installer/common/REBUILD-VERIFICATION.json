@@ -1,19 +1,19 @@
 {
   "passed": true,
-  "release": "QC5-R51-SD",
+  "release": "QC5-R52-SD",
   "public_builder_recreates_shipped_preparer_and_ENV_module_byte_identically": true,
-  "preparer_sha256": "ce30dd3df73381c6b6a822b2dcc23d64c1e098b4bc07a0283a16d8ba3adade2f",
+  "preparer_sha256": "851b61ddc6568aa12eea15e0770340a9768a4b6e92a5bf7550cc970bf4fd2127",
   "ENV_helper_sha256": "ca84ea48c44918e78ab346c899b549371ff961ba54f1dc5fc3985c7f14e89bb3",
   "ENV_template_recompiled_byte_identically": true,
   "factory_MAC_guard_included": true,
   "ROOT_SYSTEM_build_hash_gate_removed": true,
   "camera_accessed": false,
   "SD_accessed": false,
-  "native_image_sha256": "68f2202b73df0e1af5897e7d93c3efea6127fc3e2d9c2baa6f40954387dcad15",
+  "native_image_sha256": "9f4ff76ccd7305a0ede5b2bcf2d8cf5d214b122b6bb41374bf4cc90469e964d3",
   "required_payload_argument": true,
   "production_preparer_readonly": true,
   "ENV_module_sha256": "ca84ea48c44918e78ab346c899b549371ff961ba54f1dc5fc3985c7f14e89bb3",
-  "native_payload_sha256": "68f2202b73df0e1af5897e7d93c3efea6127fc3e2d9c2baa6f40954387dcad15",
+  "native_payload_sha256": "9f4ff76ccd7305a0ede5b2bcf2d8cf5d214b122b6bb41374bf4cc90469e964d3",
   "current_preparer_rebuild_repeated": true,
   "ENV_module_source_rebuild_unchanged_from_R47": true,
   "toolchain": {
@@ -22,14 +22,15 @@
     "target": "static little-endian MIPS32, soft float"
   },
   "previous_release_rebuild_gate": {
-    "purpose": "Proves this toolchain is equivalent to the one that produced the shipped R49 preparer before the same builder is trusted for the R51 payload.",
-    "payload_rebuilt": "ac1220920e9a78df523f81a8a9e34deae4b9addc59ac1b221306e7c5be0f4316",
-    "reproduced_preparer_sha256": "93fb34eb2d8a065269628d05e5f1d05c41cf28b80a1d3859692c2f3798ba9467",
-    "matches_shipped_R49_preparer": true,
+    "purpose": "Proves this toolchain is equivalent to the one that produced the shipped R51 preparer before the same builder is trusted for the R52 payload.",
+    "payload_rebuilt": "68f2202b73df0e1af5897e7d93c3efea6127fc3e2d9c2baa6f40954387dcad15",
+    "reproduced_preparer_sha256": "ce30dd3df73381c6b6a822b2dcc23d64c1e098b4bc07a0283a16d8ba3adade2f",
+    "matches_shipped_R51_preparer": true,
     "reproduced_ENV_template_sha256": "ca84ea48c44918e78ab346c899b549371ff961ba54f1dc5fc3985c7f14e89bb3",
-    "matches_shipped_R49_ENV_template": true
+    "matches_shipped_R51_ENV_template": true
   },
   "shipped_preparer_rebuild_repetitions": 2,
+  "preparer_identical_with_ENV_recompiled_from_source": true,
   "payload_pin_present_in_binary": true,
   "previous_payload_pin_absent_from_binary": true
 }

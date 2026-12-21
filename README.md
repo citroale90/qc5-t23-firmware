@@ -1,6 +1,6 @@
 # VeePai QC5 T23 firmware tools
 
-Local firmware development for the **QC5_YA_CODE_V82** camera with Ingenic T23DL, GC1084, AIC8800DC USB Wi-Fi, and 8 MiB NOR flash. The current deployed native release is **QC5 Linux 7.3.1 R51** (2026-12-21).
+Local firmware development for the **QC5_YA_CODE_V82** camera with Ingenic T23DL, GC1084, AIC8800DC USB Wi-Fi, and 8 MiB NOR flash. The current deployed native release is **QC5 Linux 7.3.1 R52** (2026-12-21).
 
 The native sources and validation record are in [`native/`](native/README.md).
 The top-level application builder and `src/`, `web/`, `firmware/` still
@@ -12,6 +12,14 @@ source/licensing gaps are documented explicitly.
 The camera serves an Italian/English WebUI, a local H.264 player with audio and talk, RTSP, PTZ, IR and white-light controls, and SD recordings. The Wi-Fi setup page is available on the camera's fallback hotspot. The WebUI can generate Home Assistant controls using the address from which the page is opened. RTSP is configured separately in Generic Camera.
 
 [Italiano](docs/README.it.md) · [Build and install](docs/build.md) · [Credits and licensing](NOTICE.md)
+
+## R52 · PTZ calibration deferred until video is stable
+
+[Download the R52 SD kit](https://github.com/citroale90/qc5-t23-firmware/releases/tag/r52-sd) · [Instructions in Italian and English](docs/R52-release.md) · [Test record](native/R52-validation.json)
+
+Startup calibration now waits for three advancing encoder samples over at least 1,5 s; a latched transport fault issues exactly one stop and keeps its error code with position unknown until a new explicit calibration; the IR filter does not move while video is starting or a stop is pending. Recording settings, Samba/FTP browsing and archive actions from R50 remain, and this is again a complete extract-to-SD kit, so a factory twin reaches it with extraction plus Reset.
+
+The loader is the R52 loader that pins this payload and matches the previous loaders' first 64 bytes; the cold preparer was rebuilt after re-proving the toolchain reproduces the shipped R51 binaries byte-for-byte. Every R52 check recorded here is offline — no camera accessed, no flash written, no hardware observation claimed.
 
 ## R51 · Complete kit for cameras still on factory firmware
 

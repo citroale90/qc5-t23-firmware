@@ -9,7 +9,14 @@ static int qfh_motor_fd=-1,qph_store_error;
 static struct qpt_controller qph_motor;
 static unsigned qph_filter_pending,qph_filter_night,qph_diagonal;
 #include "startup-calibration.h"
+#include "video-gate.h"
 static struct qsc_state qph_startup;
+static struct q75_gate qph_video;
+static int qph_ready_to_open;
+static void qph_cancel_deferred(void)
+{
+ if(qph_startup.phase==QSC_WAIT)qph_startup.phase=QSC_UNAVAILABLE;
+}
 static int qph_read(void *unused,struct qcm_status *s,struct qcm_progress *p)
 {(void)unused;return qfh_motor_fd>=0&&!ioctl(qfh_motor_fd,QCM_READ_STATUS,s)&&!ioctl(qfh_motor_fd,QCM_READ_PROGRESS,p);}
 static int qph_submit(void *unused,const struct qcm_request *p)
@@ -35,6 +42,7 @@ static int qph_storage_ready(void)
 static int qfh_motor_open(void)
 {
  if(qfh_motor_fd<0){
+  if(!qph_ready_to_open)return 0;
   qfh_motor_fd=open("/dev/qc5-peripheral",O_RDWR|O_CLOEXEC|O_NOFOLLOW);if(qfh_motor_fd<0)return 0;
   struct qcm_status hw;struct qcm_progress p;
   if(!qph_read(NULL,&hw,&p)||p.version!=QCM_PROGRESS_VERSION||!qpt_init(&qph_motor,(struct qpt_io){NULL,qph_read,qph_submit})){close(qfh_motor_fd);qfh_motor_fd=-1;return 0;}
@@ -49,13 +57,26 @@ static int qfh_motor_open(void)
 static int qph_startup_start(void *unused,uint64_t now)
 {
  (void)unused;
+ struct qmi_state state={0};
+ int fresh=qmi_read(portal_directory,&state);
+ if(!q75_observe(&qph_video,qcf_now(),fresh,state.timestamp,state.frames))return 0;
+ qph_ready_to_open=1;
  if(qdf_busy()||qph_filter_pending||qph_diagonal||!qfh_motor_open()||qph_motor.action!=QPT_IDLE)return 0;
  if(!qph_read(NULL,&qph_motor.hw,&qph_motor.progress))return -1;
  if(qph_motor.hw.busy)return 0;
  return qpt_home(&qph_motor,now)?1:-1;
 }
 static void qph_startup_tick(uint64_t now)
-{(void)qsc_tick(&qph_startup,now,qph_startup_start,NULL);}
+{
+ (void)qsc_tick(&qph_startup,now,qph_startup_start,NULL);
+ /* Late stream or cancelled auto-start: let manual control return only
+  * after fresh frames, without starting an unrequested calibration. */
+ if(!qph_ready_to_open && qph_startup.phase!=QSC_WAIT){
+  struct qmi_state state={0};
+  int fresh=qmi_read(portal_directory,&state);
+  qph_ready_to_open=q75_observe(&qph_video,qcf_now(),fresh,state.timestamp,state.frames);
+ }
+}
 static void qfh_tick(void)
 {
  qrf_reap();uint64_t now=(uint64_t)now_ms()*1000;qph_startup_tick(now);if(qfh_motor_fd<0)return;
@@ -90,10 +111,18 @@ static int qfh_command(int fd,const char *name,const char *arguments)
 {
  if(strncmp(name,"ptz",3)&&strncmp(name,"preset_",7)&&strcmp(name,"ircutday")&&strcmp(name,"ircutnig")&&strcmp(name,"irauto"))return 0;
  const char *message="Motori occupati o non disponibili";int ok=0;
+ /* Cancel before ticking, so Stop on the readiness edge cannot start a cycle. */
+ if(!strcmp(name,"ptzstop")){
+  qph_cancel_deferred();
+  if(qfh_motor_fd<0){ok=1;message="Calibrazione automatica annullata";goto reply;}
+ }
  if(!qfh_motor_open())goto reply;qfh_tick();uint64_t now=(uint64_t)now_ms()*1000;
  if(!strcmp(name,"ptzstatus")){qph_status(fd);return 1;}
  if(!strcmp(name,"preset_list")){if(qph_list(fd))return 1;goto reply;}
  if(!strcmp(name,"ptzstop")){qph_filter_pending=qph_diagonal=0;ok=qpt_stop(&qph_motor,now);qdf_cancel();message=ok?"Arresto nativo richiesto":"Arresto non confermato";goto reply;}
+ if(qph_startup.phase==QSC_WAIT){
+  message="Attendo un flusso video stabile prima della calibrazione";goto reply;
+ }
  if(qdf_busy()||qph_busy()||qph_motor.hw.busy){if(qph_motor.action==QPT_HOME)message="Calibrazione in corso: attendi oppure premi Stop";goto reply;}
  if(!strcmp(name,"ptzhome")){ok=qpt_home(&qph_motor,now);message=ok?"Calibrazione avviata":"Calibrazione non avviata";goto reply;}
  if(!strncmp(name,"preset_",7)){

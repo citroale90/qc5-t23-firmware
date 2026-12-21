@@ -1,5 +1,5 @@
 {
-  "release": "QC5-R51-SD",
+  "release": "QC5-R52-SD",
   "files": {
     "prepara_sd.py": "1ddd12c4593fd796696b0209262ee2fb13b2f3088a326e0833ff7be963ca3d6a",
     "build_preparer.py": "09741e4a0a484cc5f964c60b4a850fd1a3f45a14dc914b42f3debca5d35c10a7",
@@ -15,7 +15,7 @@
     "ripristina_sd.py": "c59f94eb2dbede5222cf27e7e148332741fb177546a99a708479d0c13a319f99",
     "env-sector.c": "bf12ad753a9b049d5d326e3ee11243b285dcfbfe6da856a260b1a36f741b8962",
     "env-helper.generated.h": "bf7a9744cb5fb0b7ad569f7ab6c47290d3af6c637afe12e9b7eef33f469878b9",
-    "release.generated.h": "ddf95b2483c03085c3262d224f24511ea98da2e1102b0b15ddcb27812775cf95",
+    "release.generated.h": "07fe6d7802136ac133384e9c5dda9d7c4eba2fa8e2d4c1c3d671142850880618",
     "full-recovery.h": "77a345876a18f11ef5004f83ded3059c25a9586f452971a5f67bc7f647b9a059",
     "boot-policy.h": "d042f9d2a2f249b87568f689cea0fb8d0e1f58d1909ab6d27b765bae475cf15b",
     "aggiorna_qc5.py": "d69372cd225053525614831dde435dc3170c70904933f08191f6e715126341d0",
@@ -25,10 +25,10 @@
   },
   "production_preparer_compile_definition": "QC5_PREPARE_ONLY",
   "production_read_write_MTD_open_absent": true,
-  "native_image_sha256": "68f2202b73df0e1af5897e7d93c3efea6127fc3e2d9c2baa6f40954387dcad15",
+  "native_image_sha256": "9f4ff76ccd7305a0ede5b2bcf2d8cf5d214b122b6bb41374bf4cc90469e964d3",
   "binary_payload_and_factory_dumps_published": false,
   "per_unit_data_published": false,
   "manifest_scope": "public source directory; binary release assets documented separately",
-  "common_native_image_release": "r51-sd",
+  "common_native_image_release": "r52-sd",
   "factory_extract_to_root_ready": true
 }

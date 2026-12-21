@@ -68,7 +68,9 @@ static int qdf_prepare(void)
 static void qdf_tick(void)
 {
  uint64_t now=(uint64_t)now_ms()*1000;if(!now||now<qdf_due||!qdf_prepare())return;
- qdf_due=now+250000;if(qph_motor.action==QPT_HOME)return;
+ qdf_due=now+250000;
+ /* Do not move the IR filter while the video starts or a stop is pending. */
+ if(qph_startup.phase==QSC_WAIT||qph_motor.action==QPT_HOME||qph_motor.action==QPT_STOP)return;
  (void)qnd_tick(&qdf_state,now);
 }
 static unsigned qdf_busy(void){return qdf_initialized&&qnd_busy(&qdf_state);}

@@ -1,4 +1,4 @@
-QC5 R51 STABILE — PACCHETTO SD
+QC5 R52 STABILE — PACCHETTO SD
 
 HARDWARE SUPPORTATO
 QC5_YA_CODE_V82, Ingenic T23DL, sensore GC1084, Wi-Fi AIC8800DC USB,
@@ -48,7 +48,7 @@ Al termine la camera presenta la WebUI e SSH sul suo IP o l'hotspot QC5.
 Conserva l'intera cartella qc5-backups anche su un altro supporto.
 
 CAMERE GIA MODIFICATE
-Per aggiornare una QC5 nativa precedente (R47, R48, R49 o R50) usa la sua SD con
+Per aggiornare una QC5 nativa precedente (R47, R48, R49, R50 o R51) usa la sua SD con
 il suo backup. Dalla cartella del pacchetto estratta sul computer:
   python3 aggiorna_qc5.py --sd "/percorso/SD"
 Espelli, inserisci nella SUA camera spenta e accendi SENZA Reset; attendi
@@ -74,15 +74,19 @@ anche i controlli precedenti nella radice usa, facoltativamente:
   python3 prepara_sd.py --sd "/percorso/SD"
 Non eseguire queste operazioni mentre un aggiornamento è ancora in corso.
 
-R51 STABILE
-La R51 porta una camera ancora originale allo stesso firmware della R50.
-Il payload è byte-identico alla R50: impostazioni di registrazione su microSD,
-Samba o FTP con Sfoglia, archivio con riproduzione, selezione multipla ed
-Elimina tutto, piu la correzione Giorno → Notte manuale → Auto introdotta dalla
-R49. Kernel, driver, video, audio, qualità immagine e calibrazione PTZ restano
-quelli della linea R48/R49.
-La differenza rispetto alla R50 è il pacchetto: la R50 conteneva solo le
-differenze e richiedeva una camera già nativa in R49; questa R51 contiene
+R52 STABILE
+La R52 calibra la testa solo quando il flusso video è stabile: attende tre
+campioni progressivi del codificatore su almeno 1,5 secondi prima di avviare la
+calibrazione automatica, e una produzione ferma, reinizializzata o assente azzera
+l'intera finestra. Con un errore del contatore viene inviato un solo arresto:
+il guasto resta fissato, la posizione resta ignota finché non viene richiesta una
+nuova calibrazione e il filtro IR non si muove mentre il video parte o con un
+arresto in sospeso. Restano le impostazioni di registrazione su microSD, Samba o
+FTP con Sfoglia, l'archivio con riproduzione ed Elimina tutto, e la correzione
+Giorno → Notte manuale → Auto della R49.
+Kernel, driver radio, media, qualità immagine e audio restano quelli della linea
+R48/R49/R50; cambia il programma media (portale) e il proprietario PTZ.
+Come per la R51 la differenza rispetto al delta è il pacchetto: questo contiene
 l'immagine completa, quindi una gemella originale si installa con la sola
 estrazione e Reset, senza PC e senza script.
 Sistema → Nome della telecamera → Salva nome permette un nome DNS di 1–63
@@ -90,14 +94,14 @@ lettere, cifre o trattini. Il campo vuoto ripristina qc5-xxxxxx dal MAC.
 Il nome si salva in flash con verifica, anche senza SD; un config.txt vecchio
 non lo sovrascrive. Password Wi-Fi e chiave SSH restano conservate. Il nome
 viene inviato al DHCP; la risoluzione DNS dipende dal router.
-Il caricatore è quello verificato per la R50 e fissa questo payload; il
+Il caricatore è quello pubblicato con la R52 e fissa questo payload; il
 preparatore e tutti i controlli di integrità del kit sono stati rigenerati e
-rilegati per il payload R51.
-Collaudi fisici: il payload R51 è lo stesso collaudato su una QC5 reale con
-l'aggiornamento nativo R49 → R50. L'installazione a freddo da firmware originale
-con questo payload e con il preparatore rigenerato non è stata ripetuta
-fisicamente in questa release; collaudo del runtime e verifiche dell'installatore
-sono distinti. Dettagli: VERIFICA-HARDWARE.json e QUALIFICA.json.
+rilegati per il payload R52.
+Collaudi: le prove documentate in questo pacchetto sono tutte offline, senza
+camera né scrittura in flash. Nessuna prova hardware è allegata al materiale con
+cui è stata costruita questa release, quindi l'installazione a freddo da firmware
+originale e il comportamento PTZ su unità reale non risultano collaudati qui.
+Dettagli: VERIFICA-HARDWARE.json e QUALIFICA.json.
 
 SORGENTI E LICENZE
 https://github.com/citroale90/qc5-t23-firmware
