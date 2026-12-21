@@ -1,7 +1,7 @@
-# R49 stable — extract-to-SD factory installer
+# R51 stable — extract-to-SD factory installer
 
 The common kit creates each unit's own two verified 8 MiB backups and paired
-update/factory-return capsules before changing flash. The native R49 payload is
+update/factory-return capsules before changing flash. The native R51 payload is
 shared; no reference camera's PARAM, MAC, Wi-Fi profile or SSH key is copied.
 Each backup retains its matching loader, manifest and local restore instructions.
 
@@ -25,7 +25,7 @@ KERNEL/ROOT/SYSTEM transaction. Recovery still requires intact U-Boot.
 
 ## Operator workflow
 
-Download the [R49 stable SD kit](https://github.com/citroale90/qc5-t23-firmware/releases/tag/r49-sd)
+Download the [R51 stable SD kit](https://github.com/citroale90/qc5-t23-firmware/releases/tag/r51-sd)
 and extract its contents directly into the root of an already formatted
 FAT32/MBR card (8–64 KiB clusters, at least 160 MiB free). The archive has
 no enclosing folder and already includes `qc5-run`, the cold-entry trigger
@@ -134,3 +134,35 @@ ambient probe. The gain/exposure policy matches the existing450-line cap,
 retains normal hysteresis, tolerates AE jitter, and never blindly forces day
 in darkness. Only the portal owner changes; media, kernel and drivers retain
 the R48 bytes. See R49-validation.json and the release guide.
+
+## R51 full factory kit for the R50 runtime
+
+R50 shipped only a delta: `aggiorna_qc5.py` rebuilt the new image on the PC from
+the R49 blocks already present on the paired card, so a camera still on factory
+firmware could not be moved to R50 at all. R51 keeps that exact runtime — the
+payload is byte-identical to R50 — and restores the complete direct-extract kit,
+so an untouched twin reaches the same firmware with extraction plus Reset and no
+PC step.
+
+Two pins make this assembly non-trivial, and both were verified rather than
+assumed:
+
+- `Q73BOOT.IMG` embeds `QTU_PAYLOAD_SHA_BYTES`. The R49 loader pins the R49
+  image, so it cannot install the R51 payload; the R50 loader (which pins this
+  payload) is reused, and its first 64 bytes match the R49 loader so the
+  existing boot policy accepts it without an ENV change.
+- `prepare` calls `checked_payload()`, which refuses any image whose SHA-256
+  differs from its compile-time pin. Reusing the R49 preparer would abort the
+  cold install with exit 71, so the preparer is rebuilt for the R51 payload.
+
+Toolchain equivalence was proven before trusting the rebuild: compiling with the
+R49 payload reproduces the shipped R49 `prepare` and `env-template.ko`
+byte-for-byte, so the R51 binaries come from an equivalent toolchain rather than
+a different one that happens to link. See
+[REBUILD-VERIFICATION.json](REBUILD-VERIFICATION.json) and the executed MIPS
+cases in [DIRECT-EXTRACT-VALIDATION.json](DIRECT-EXTRACT-VALIDATION.json).
+
+**Physical boundary.** The R51 payload is the one qualified on a real QC5 through
+the R49 → R50 native update. The cold factory installation of this payload, with
+this regenerated preparer, has not been physically repeated in this release. The
+host tests and executed MIPS checks below do not imply that test.

@@ -1,0 +1,57 @@
+{
+  "release": "QC5-7.3.1-R51",
+  "date": "2026-12-21",
+  "board": "QC5_YA_CODE_V82",
+  "package_type": "complete extract-to-SD factory kit",
+  "native_payload_sha256": "68f2202b73df0e1af5897e7d93c3efea6127fc3e2d9c2baa6f40954387dcad15",
+  "payload_origin": {
+    "base_release": "QC5-7.3.1-R49",
+    "base_image_sha256": "ac1220920e9a78df523f81a8a9e34deae4b9addc59ac1b221306e7c5be0f4316",
+    "delta_from": "QC5-7.3.1-R50 published recordings.delta",
+    "delta_sha256": "3d7b9db15e3e567f221d13159f007a906cfeddf21e7d0eeeb60baabac88bb41f",
+    "reconstruction_uses_only_published_assets": true,
+    "identical_to_R50_target": true
+  },
+  "loader_sha256": "9d607348214af5239a7b292f66282ec2130503d5e611ac77b6a23b70744f6544",
+  "loader_origin": "R50 published Q73BOOT.IMG; pins this payload and shares its first 64 bytes with the R49 loader",
+  "preparer_sha256": "ce30dd3df73381c6b6a822b2dcc23d64c1e098b4bc07a0283a16d8ba3adade2f",
+  "env_helper_sha256": "ca84ea48c44918e78ab346c899b549371ff961ba54f1dc5fc3985c7f14e89bb3",
+  "runtime_changes_from_R49": [
+    "bin/qc5-native-portal",
+    "usr/share/qc5/www/index.html",
+    "usr/share/qc5/www/motion.js",
+    "usr/share/qc5/www/record-playback.js",
+    "usr/share/qc5/www/record.js"
+  ],
+  "runtime_unchanged_from_R48": [
+    "kernel",
+    "radio drivers and firmware",
+    "media and image tuning",
+    "audio",
+    "PTZ driver and calibration",
+    "SSH and Wi-Fi flash persistence"
+  ],
+  "offline": {
+    "camera_accessed": false,
+    "flash_written": false,
+    "SD_accessed": false,
+    "payload_reconstruction_verified": true,
+    "preparer_rebuilt_from_source_twice_identical": true,
+    "previous_release_rebuild_reproduces_shipped_R49_binaries": true,
+    "mips_preparer_cases_executed_under_qemu_mipsel": 6,
+    "cross_check_R49_preparer_rejects_R51_payload": true,
+    "loader_pin_matches_payload": true
+  },
+  "hardware": {
+    "new_physical_test_in_this_release": false,
+    "payload_previously_qualified_on_hardware": "R49 to R50 native update on one QC5 V82 (see R50-validation.json)",
+    "cold_factory_install_of_this_payload_physically_repeated": false,
+    "protected_hashes_unchanged": true
+  },
+  "limits": [
+    "This release changes packaging and installer bindings, not the runtime bytes of R50.",
+    "The cold factory installation with the regenerated preparer has not been physically repeated; host tests and executed MIPS payload verification do not substitute for it.",
+    "MicroSD remains necessary for recording and for exporting completed segments to a server.",
+    "FTP transmits credentials and video in clear text; use a trusted network."
+  ]
+}

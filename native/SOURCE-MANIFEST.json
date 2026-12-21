@@ -1,5 +1,5 @@
 {
-  "release": "QC5-7.3.1-R50",
+  "release": "QC5-7.3.1-R51",
   "files": {
     "ssh/key-core.h": {
       "sha256": "07995a17e338c41ffbad4bef4f510f5e194abc5dc742f267abc9b2de6a7f11be",
@@ -2876,7 +2876,7 @@
       "SPDX": []
     },
     "installer/common/release.generated.h": {
-      "sha256": "c83a75e91df601a07958e457c15d88411a80b8a4796a25b9a1988678a168516d",
+      "sha256": "ddf95b2483c03085c3262d224f24511ea98da2e1102b0b15ddcb27812775cf95",
       "source_sha256": "0b08842972b1d6db086db3c04ea065d05800ed1868b9d55fec3d38daf974b7c5",
       "origin": "work/github-r47-stable/native/installer/common/release.generated.h",
       "adapted_for_public_tree": false,
@@ -2938,35 +2938,35 @@
       "post_R47_hostname": true
     },
     "installer/common/LEGGIMI.txt": {
-      "sha256": "0c5fa1756ac27387961aa2c5c802f7d4d20a533d54b435c03d258d21777be9a5",
+      "sha256": "51c4ad55063447642af558689e7eec65b55ee1b88d318b3fff7455b31edba75b",
       "deployed_release": "QC5-7.3.1-R49",
       "candidate_only": false,
       "post_R47_hostname": true,
       "post_R48_daynight": true
     },
     "installer/common/AVVIO-RAPIDO.txt": {
-      "sha256": "65ed334e56bc1e8a4f74fc4a004f0d5dcbacffcffeb7a1804cb9168059b782ad",
+      "sha256": "bf156985c61eae8d3b0c91fc0cb95fe1e038397b33fcbfa1440b3edbb92729aa",
       "deployed_release": "QC5-7.3.1-R49",
       "candidate_only": false,
       "post_R47_hostname": true,
       "post_R48_daynight": true
     },
     "installer/common/README.md": {
-      "sha256": "c9ca0bebc25615eb3545ad8ae9e6c36c361ea875559023eea58a2b4f1a61646d",
+      "sha256": "74d3716ca5a2340047f9e572b317e17ff49ab3fb086249d6f25bc6639aabd586",
       "deployed_release": "QC5-7.3.1-R49",
       "candidate_only": false,
       "post_R47_hostname": true,
       "post_R48_daynight": true
     },
     "installer/common/SOURCE-MANIFEST.json": {
-      "sha256": "93e4b2b52405cfb143d75da6b0c010e4674ff67bd72d853a34330bcddc90da43",
+      "sha256": "d80bea3eb6f7e05f3a3d5c6cdf0d9a2d072ef4c0bd16320a86c7d11b0ea1f622",
       "deployed_release": "QC5-7.3.1-R49",
       "candidate_only": false,
       "post_R47_hostname": true,
       "post_R48_daynight": true
     },
     "installer/common/REBUILD-VERIFICATION.json": {
-      "sha256": "025f27dc29bc508e200a16970ad883f01bf21fff662daac198f2b55295850b9d",
+      "sha256": "9fd491752e331bc00876bcbeb1e2a2e5d7623152cae626b9195441fa6b8f8f51",
       "deployed_release": "QC5-7.3.1-R49",
       "candidate_only": false,
       "post_R47_hostname": true,
@@ -2980,7 +2980,7 @@
       "post_R48_daynight": true
     },
     "installer/common/DIRECT-EXTRACT-VALIDATION.json": {
-      "sha256": "07b309d91b202e5397299b0201f5037543e904aaa25a9148adec864a4ec95360",
+      "sha256": "11c8b1945d134275e6a041da615755623b8ff92b879860bd59f334dba00908ac",
       "deployed_release": "QC5-7.3.1-R49",
       "candidate_only": false,
       "post_R47_hostname": true,
@@ -3318,6 +3318,7 @@
   "turnkey_native_build": false,
   "source_baseline_release": "QC5-7.3.1-R43-RC1",
   "working_tree_contains_post_R43_audit_fixes": true,
-  "hardware_validation_applies_to": "R50 from native R49 on one QC5 V82. See R50-validation.json for the scope of the tests.",
-  "deployed_release": "QC5-7.3.1-R50"
+  "hardware_validation_applies_to": "R51 ships the R50 payload in a complete factory kit. The payload was qualified on one QC5 V82 through the R49 to R50 native update; the cold factory install of this payload was not physically repeated. See R51-validation.json.",
+  "deployed_release": "QC5-7.3.1-R50",
+  "runtime_bytes_identical_to": "QC5-7.3.1-R50"
 }
