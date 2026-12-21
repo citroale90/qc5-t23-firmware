@@ -2,19 +2,33 @@
 
 Il progetto riguarda la **QC5_YA_CODE_V82** con Ingenic T23, GC1084,
 AIC8800DC USB e flash NOR da 8 MiB. La versione nativa installata e
-collaudata è **QC5 Linux 7.3.1 R50**, del 21 dicembre 2026.
+collaudata è **QC5 Linux 7.3.1 R51**, del 21 dicembre 2026.
 
-[Scarica l'aggiornamento R49 → R50](https://github.com/citroale90/qc5-t23-firmware/releases/tag/r50-sd) · [Guida e verifiche](R50-release.md)
+[Scarica il kit SD R51](https://github.com/citroale90/qc5-t23-firmware/releases/tag/r51-sd) · [Guida e verifiche](R51-release.md)
+
+La R51 contiene lo stesso firmware della R50 in un pacchetto completo
+estraibile: una gemella ancora con il firmware di fabbrica si installa
+estrarre lo ZIP nella radice della SD e accendendo con Reset, senza PC.
+Con una QC5 già nativa (R44–R50) si usa `aggiorna_qc5.py` con la SD e il
+backup della stessa unità e si accende senza Reset.
 
 In **Registrazioni → Impostazioni registrazione** scegli la modalità e la
 destinazione. Puoi sfogliare cartelle Samba e FTP, riprodurre i filmati ed
 eliminare una selezione o l'intero archivio con conferma. La microSD serve
 anche per inviare i nuovi segmenti completati al server.
 
-Usa la microSD abbinata alla tua R49 nativa. Il pacchetto R50 non è adatto
-alla prima installazione su firmware di fabbrica.
+Il payload è identico alla R50. Il caricatore è quello R50 che fissa questo
+payload e il preparatore è stato ricompilato per lui dopo aver dimostrato che
+il toolchain ricrea byte per byte i binari spediti con la R49. L'installazione
+a freddo da firmware originale con questo payload non è stata ripetuta
+fisicamente in questa release.
 
 ## Versioni precedenti
+
+La R50 è un delta: ricostruisce la nuova immagine a partire dai blocchi della
+R49 presenti sulla scheda, quindi richiede una QC5 già nativa in R49 e non è
+adatto alla prima installazione su firmware di fabbrica.
+[Aggiornamento R49 → R50](https://github.com/citroale90/qc5-t23-firmware/releases/tag/r50-sd) · [Guida](R50-release.md)
 
 La R49 corregge il passaggio Notte → Auto: verifica subito la luce con IR
 spenti e torna a Giorno quando la luce è sufficiente. Al buio rimane in Notte.

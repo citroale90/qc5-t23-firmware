@@ -1,6 +1,11 @@
-# Native QC5 Linux 7.3.1 — R50
+# Native QC5 Linux 7.3.1 — R51
 
-[R50 release and update guide](../docs/R50-release.md) · [Validation](R50-validation.json)
+[R51 release and install guide](../docs/R51-release.md) · [Validation](R51-validation.json)
+
+R51 ships the R50 runtime in a complete extract-to-SD kit, so a camera still on factory firmware reaches the same version without a PC. The payload is byte-identical to R50; the cold preparer is rebuilt for this payload and the loader is the R50 loader that pins it. See [installer/common](installer/common/README.md) for the pinning constraints and the toolchain equivalence gate.
+
+The [R50 release and update guide](../docs/R50-release.md) · [Validation](R50-validation.json)
+document the delta package that requires a camera already on native R49.
 
 The R50 recording service and the Italian/English panel use the existing QC5 recorder and exporter. The native R49 card supplies the common blocks for the update. The two PC tools in [installer/updates](installer/updates) need the data files from the release ZIP. Use the installation guide for R50. The following entries document previous releases.
 

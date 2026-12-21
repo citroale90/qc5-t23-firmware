@@ -1,4 +1,4 @@
-QC5 R49 STABILE — INSTALLAZIONE DIRETTA DA SD
+QC5 R51 STABILE — INSTALLAZIONE DIRETTA DA SD
 
 PER UNA GEMELLA ANCORA CON IL FIRMWARE ORIGINALE
 
@@ -6,7 +6,7 @@ PER UNA GEMELLA ANCORA CON IL FIRMWARE ORIGINALE
    liberi. Non usare exFAT. Per la prima installazione è preferibile una SD vuota.
 2. Estrai il CONTENUTO dello ZIP direttamente nella RADICE della SD.
    Devi vedere qc5-run e la cartella qc5-installer, senza una cartella
-   QC5-R49-SD intermedia. Non serve eseguire Python o altri script sul PC.
+   QC5-R51-SD intermedia. Non serve eseguire Python o altri script sul PC.
    Non rinominare o eliminare il file di avvio con il nome lungo.
 3. Espelli normalmente la SD. Inseriscila nella telecamera spenta.
    Tieni Reset mentre ridai alimentazione e rilascialo dopo circa 3 secondi.
@@ -20,6 +20,13 @@ SSID e password su SD sono facoltativi: copia qc5-installer/config.txt.example
 come config.txt nella radice e modifica SSID/PWD prima dell'accensione.
 Senza questo file puoi configurare il Wi-Fi dall'hotspot. Dopo la configurazione,
 Wi-Fi e chiave SSH persistono in flash: la SD serve per backup e registrazioni.
+
+COSA CONTIENE LA R51
+Stesso firmware della R50: impostazioni di registrazione su microSD, Samba o
+FTP con Sfoglia, archivio con riproduzione, selezione multipla ed Elimina tutto,
+correzione Giorno → Notte manuale → Auto della R49. A differenza della R50, che
+era un aggiornamento solo per camere già native, questo pacchetto installa anche
+una camera ancora al firmware originale con la sola estrazione qui sopra.
 
 NOME DELLA TELECAMERA
 Sistema → Nome della telecamera → Salva nome. Il nome resta in flash anche

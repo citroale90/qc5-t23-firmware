@@ -1,6 +1,6 @@
 # VeePai QC5 T23 firmware tools
 
-Local firmware development for the **QC5_YA_CODE_V82** camera with Ingenic T23DL, GC1084, AIC8800DC USB Wi-Fi, and 8 MiB NOR flash. The current deployed native release is **QC5 Linux 7.3.1 R50** (2026-12-21).
+Local firmware development for the **QC5_YA_CODE_V82** camera with Ingenic T23DL, GC1084, AIC8800DC USB Wi-Fi, and 8 MiB NOR flash. The current deployed native release is **QC5 Linux 7.3.1 R51** (2026-12-21).
 
 The native sources and validation record are in [`native/`](native/README.md).
 The top-level application builder and `src/`, `web/`, `firmware/` still
@@ -12,6 +12,14 @@ source/licensing gaps are documented explicitly.
 The camera serves an Italian/English WebUI, a local H.264 player with audio and talk, RTSP, PTZ, IR and white-light controls, and SD recordings. The Wi-Fi setup page is available on the camera's fallback hotspot. The WebUI can generate Home Assistant controls using the address from which the page is opened. RTSP is configured separately in Generic Camera.
 
 [Italiano](docs/README.it.md) · [Build and install](docs/build.md) · [Credits and licensing](NOTICE.md)
+
+## R51 · Complete kit for cameras still on factory firmware
+
+[Download the R51 SD kit](https://github.com/citroale90/qc5-t23-firmware/releases/tag/r51-sd) · [Instructions in Italian and English](docs/R51-release.md) · [Test record](native/R51-validation.json)
+
+Same firmware as R50 — recording settings, Samba and FTP browsing, archive playback and bulk delete — delivered as a complete extract-to-SD kit, so a twin that is still on the original firmware reaches this version by extracting the archive and powering on with Reset, with no PC step. R50 could only update a camera already on native R49.
+
+The payload is byte-identical to R50. The loader is the R50 loader that pins this payload, and the cold preparer was rebuilt for it after the toolchain was proven to reproduce the shipped R49 binaries byte-for-byte. The cold factory installation of this payload has not been physically repeated in this release.
 
 ## R50 · Recording settings and archive
 
