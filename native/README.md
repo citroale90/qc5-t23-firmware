@@ -1,8 +1,11 @@
-# Native QC5 Linux 7.3.1 — R51
+# Native QC5 Linux 7.3.1 — R52
 
-[R51 release and install guide](../docs/R51-release.md) · [Validation](R51-validation.json)
+[R52 release and install guide](../docs/R52-release.md) · [Validation](R52-validation.json)
 
-R51 ships the R50 runtime in a complete extract-to-SD kit, so a camera still on factory firmware reaches the same version without a PC. The payload is byte-identical to R50; the cold preparer is rebuilt for this payload and the loader is the R50 loader that pins it. See [installer/common](installer/common/README.md) for the pinning constraints and the toolchain equivalence gate.
+R52 defers startup PTZ calibration until the encoder stream is stable (three advancing samples over at least 1,5 s), issues exactly one stop per latched transport fault while keeping position unknown until a new explicit calibration, and holds the IR filter while video is starting or a stop is pending. It ships as a complete extract-to-SD kit, so a camera still on factory firmware reaches it without a PC. The cold preparer is rebuilt for this payload and the loader is the R52 loader that pins it; see [installer/common](installer/common/README.md) for the pinning constraints and the toolchain equivalence gate.
+
+The [R51 release and install guide](../docs/R51-release.md) · [Validation](R51-validation.json)
+delivered the R50 runtime in that complete kit format.
 
 The [R50 release and update guide](../docs/R50-release.md) · [Validation](R50-validation.json)
 document the delta package that requires a camera already on native R49.

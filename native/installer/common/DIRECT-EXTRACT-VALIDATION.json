@@ -1,6 +1,6 @@
 {
   "passed": true,
-  "release": "QC5-R51-SD",
+  "release": "QC5-R52-SD",
   "actual_MIPS_execution": true,
   "execution_environment": {
     "emulator": "qemu-mipsel user-mode on x86_64 Linux",
@@ -42,19 +42,20 @@
     }
   ],
   "cross_check_previous_preparer_rejects_new_payload": {
-    "binary": "R49 shipped preparer 93fb34eb2d8a065269628d05e5f1d05c41cf28b80a1d3859692c2f3798ba9467",
-    "payload": "68f2202b73df0e1af5897e7d93c3efea6127fc3e2d9c2baa6f40954387dcad15",
+    "binary": "R51 shipped preparer ce30dd3df73381c6b6a822b2dcc23d64c1e098b4bc07a0283a16d8ba3adade2f",
+    "payload": "9f4ff76ccd7305a0ede5b2bcf2d8cf5d214b122b6bb41374bf4cc90469e964d3",
     "exit_code": 71,
-    "meaning": "The payload pin is load-bearing: an R49 preparer cannot stage the R51 image."
+    "meaning": "The payload pin is load-bearing: an R51 preparer cannot stage the R52 image."
   },
   "camera_accessed": false,
   "flash_written": false,
-  "shipped_preparer_sha256": "ce30dd3df73381c6b6a822b2dcc23d64c1e098b4bc07a0283a16d8ba3adade2f",
-  "native_payload_sha256": "68f2202b73df0e1af5897e7d93c3efea6127fc3e2d9c2baa6f40954387dcad15",
-  "loader_sha256": "9d607348214af5239a7b292f66282ec2130503d5e611ac77b6a23b70744f6544",
+  "shipped_preparer_sha256": "851b61ddc6568aa12eea15e0770340a9768a4b6e92a5bf7550cc970bf4fd2127",
+  "native_payload_sha256": "9f4ff76ccd7305a0ede5b2bcf2d8cf5d214b122b6bb41374bf4cc90469e964d3",
+  "loader_sha256": "e83c5c20dbe5f3649538522c71a61df3ba30fffa2adaa1cf7bc2aaad3d9a1f17",
   "loader_payload_pin_matches": true,
+  "loader_first_64_bytes_match_previous_loader": true,
   "factory_layout_and_PC_wrapper_checks": 12,
   "factory_layout_checks_reexecuted": false,
-  "factory_layout_checks_carried_from": "QC5-R49-SD",
+  "factory_layout_checks_carried_from": "QC5-R51-SD",
   "physical_factory_twin_installation_repeated": false
 }

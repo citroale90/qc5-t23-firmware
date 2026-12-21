@@ -45,6 +45,22 @@ static int qpt_send(struct qpt_controller *s,struct qcm_request p,uint64_t now)
 static int qpt_tick(struct qpt_controller *s,uint64_t now)
 {
  if(!s||!now||now>UINT64_MAX-23000000)return 0;
+ /* STOP has its own completion rules. Never enqueue another STOP on
+  * a latched transport fault. Retain the previous error and invalidate
+  * position until a new explicit calibration has completed. */
+ if(s->action==QPT_STOP){
+  if(!s->io.read(s->io.opaque,&s->hw,&s->progress)){
+   s->error=2;qpt_unknown(s);return 0;
+  }
+  if(s->hw.busy||s->progress.active||s->hw.ir_energized){
+   if(now>s->deadline&&!s->error)s->error=3;
+   return 1;
+  }
+  if(s->hw.last_error&&!s->error)s->error=4;
+  if(now>s->deadline&&!s->error)s->error=3;
+  s->action=QPT_IDLE;s->waiting=s->initializing=0;qpt_unknown(s);
+  return 1;
+ }
  if(!s->io.read(s->io.opaque,&s->hw,&s->progress))return qpt_fail(s,2,now);
  if(s->action==QPT_IDLE)return 1;
  if(now>s->deadline)return qpt_fail(s,3,now);
@@ -55,7 +71,6 @@ static int qpt_tick(struct qpt_controller *s,uint64_t now)
   s->initializing=s->waiting=0;s->progress.generation=0;
  }
  else if(s->waiting){
-  if(s->action==QPT_STOP){s->waiting=0;s->action=QPT_IDLE;return 1;}
   struct qhc_step home={0};unsigned endpoint=0;
   if(s->action==QPT_HOME){
    if(!qhc_plan(s->home_phase,s->position.axis[0].maximum,s->position.axis[1].maximum,&home)||

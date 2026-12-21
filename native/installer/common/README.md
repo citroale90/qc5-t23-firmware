@@ -1,7 +1,7 @@
-# R51 stable — extract-to-SD factory installer
+# R52 stable — extract-to-SD factory installer
 
 The common kit creates each unit's own two verified 8 MiB backups and paired
-update/factory-return capsules before changing flash. The native R51 payload is
+update/factory-return capsules before changing flash. The native R52 payload is
 shared; no reference camera's PARAM, MAC, Wi-Fi profile or SSH key is copied.
 Each backup retains its matching loader, manifest and local restore instructions.
 
@@ -25,7 +25,7 @@ KERNEL/ROOT/SYSTEM transaction. Recovery still requires intact U-Boot.
 
 ## Operator workflow
 
-Download the [R51 stable SD kit](https://github.com/citroale90/qc5-t23-firmware/releases/tag/r51-sd)
+Download the [R52 stable SD kit](https://github.com/citroale90/qc5-t23-firmware/releases/tag/r52-sd)
 and extract its contents directly into the root of an already formatted
 FAT32/MBR card (8–64 KiB clusters, at least 160 MiB free). The archive has
 no enclosing folder and already includes `qc5-run`, the cold-entry trigger
@@ -166,3 +166,26 @@ cases in [DIRECT-EXTRACT-VALIDATION.json](DIRECT-EXTRACT-VALIDATION.json).
 the R49 → R50 native update. The cold factory installation of this payload, with
 this regenerated preparer, has not been physically repeated in this release. The
 host tests and executed MIPS checks below do not imply that test.
+
+## R52 stable — deferred calibration until video is stable
+
+R52 changes the PTZ owner: startup calibration waits for a stable encoder stream
+(`native-actuators/video-gate.h` requires three advancing samples over at least
+1,5 s and resets the whole window on a stalled, reset or missing producer), a
+latched transport fault issues exactly one `QCM_STOP` and keeps its error code
+with position unknown until a new explicit calibration, and the IR filter does
+not move while video is starting or a stop is pending.
+
+The same two pinning constraints as R51 apply and were re-verified rather than
+inherited: the R52 loader (`e83c5c20…`) pins the R52 payload and shares its first
+64 bytes with the R49/R50 loaders, and `prepare` was rebuilt for this payload
+because the R51 preparer rejects it with exit 71. The equivalence gate was run
+again against the current shipped binary: compiling with the R51 payload
+reproduces the R51 `prepare` (`ce30dd3d…`) byte for byte.
+
+**Qualification boundary.** Every check recorded for R52 is offline: no camera was
+accessed and no flash was written. The material used to build this kit contained
+no hardware test record, so neither the cold factory install nor the new PTZ
+behaviour on a real unit is claimed here. `tests/test_video_gate.py` and
+`tests/test_ptz_stop_latch.py` cover the two rules and both fail when the R52
+source change is reverted.

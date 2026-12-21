@@ -1,5 +1,5 @@
 {
-  "release": "QC5-7.3.1-R51",
+  "release": "QC5-7.3.1-R52",
   "files": {
     "ssh/key-core.h": {
       "sha256": "07995a17e338c41ffbad4bef4f510f5e194abc5dc742f267abc9b2de6a7f11be",
@@ -588,7 +588,7 @@
       "adapted_for_public_tree": false
     },
     "installer/release.generated.h": {
-      "sha256": "ddf95b2483c03085c3262d224f24511ea98da2e1102b0b15ddcb27812775cf95",
+      "sha256": "07fe6d7802136ac133384e9c5dda9d7c4eba2fa8e2d4c1c3d671142850880618",
       "source_sha256": "ddf95b2483c03085c3262d224f24511ea98da2e1102b0b15ddcb27812775cf95",
       "origin": "R50/installer/release.generated.h",
       "SPDX": [],
@@ -1135,16 +1135,16 @@
       "post_R48_daynight": true
     },
     "media/native-integrated/native-continuous/daynight-frontend.h": {
-      "sha256": "bfd37d56deb2f901d6067dcc29aee82f4608679d77ce5f798f52ab8a4563e51d",
+      "sha256": "802777526c01cd2683a9c88806811d62b86c9230adb9cadf51fd11cfb50aaf3d",
       "source_sha256": "bfd37d56deb2f901d6067dcc29aee82f4608679d77ce5f798f52ab8a4563e51d",
-      "origin": "work/rea-nas/ptz-startup-calibration-r47/frontend/work/kernel-port-latest/build/linux73/native-integrated/native-continuous/daynight-frontend.h",
+      "origin": "QC5-R52-SD/PTZ-R52.patch",
       "SPDX": [
         "GPL-3.0-only"
       ],
       "adapted_for_public_tree": false,
       "candidate_only": false,
       "deployed": true,
-      "deployed_release": "QC5-7.3.1-R47-RC1"
+      "deployed_release": "QC5-7.3.1-R52"
     },
     "media/native-integrated/native-continuous/health-policy.h": {
       "sha256": "2a357f86ae60a2b6ed4258598298ece3863a6829ed6b556971695a4975ee779d",
@@ -2646,28 +2646,28 @@
       "deployed_release": "QC5-7.3.1-R47-RC1"
     },
     "media/native-integrated/native-features/native-actuators/ptz-controller.h": {
-      "sha256": "4236f02025cb8f2c44c124564122cf028c9f138a07be77146dcbdaf9629d1eff",
+      "sha256": "01184978c2715c772a0764708365febb667c411b298b32ca8248299172e916d6",
       "source_sha256": "60a092bdac34fc16258da1d6cf65840cd859ac0d12f1386ffaf3110d5e650849",
-      "origin": "work/rea-nas/ptz-startup-calibration-r47/frontend/work/kernel-port-latest/build/linux73/native-integrated/native-features/native-actuators/ptz-controller.h",
+      "origin": "QC5-R52-SD/PTZ-R52.patch",
       "SPDX": [
         "GPL-2.0-only"
       ],
       "adapted_for_public_tree": true,
       "candidate_only": false,
       "deployed": true,
-      "deployed_release": "QC5-7.3.1-R47-RC1"
+      "deployed_release": "QC5-7.3.1-R52"
     },
     "media/native-integrated/native-features/native-actuators/ptz-http.h": {
-      "sha256": "28fc9e22aa249090d7b9bd907df47300f78da09e35f0fe3c025969d7d49746d6",
+      "sha256": "21b18d6e8b40742f7ec633ad0f4df4f0a493387836cdcec85bec169700cd9b2e",
       "source_sha256": "28fc9e22aa249090d7b9bd907df47300f78da09e35f0fe3c025969d7d49746d6",
-      "origin": "work/rea-nas/ptz-startup-calibration-r47/frontend/work/kernel-port-latest/build/linux73/native-integrated/native-features/native-actuators/ptz-http.h",
+      "origin": "QC5-R52-SD/PTZ-R52.patch",
       "SPDX": [
         "GPL-3.0-only"
       ],
       "adapted_for_public_tree": false,
       "candidate_only": false,
       "deployed": true,
-      "deployed_release": "QC5-7.3.1-R47-RC1"
+      "deployed_release": "QC5-7.3.1-R52"
     },
     "media/native-integrated/native-features/native-actuators/homing-plan.h": {
       "sha256": "f44316259e8a3ad94f1fa5a95033ec9ab89186d6685ab6de00040527d563fa09",
@@ -2876,7 +2876,7 @@
       "SPDX": []
     },
     "installer/common/release.generated.h": {
-      "sha256": "ddf95b2483c03085c3262d224f24511ea98da2e1102b0b15ddcb27812775cf95",
+      "sha256": "07fe6d7802136ac133384e9c5dda9d7c4eba2fa8e2d4c1c3d671142850880618",
       "source_sha256": "0b08842972b1d6db086db3c04ea065d05800ed1868b9d55fec3d38daf974b7c5",
       "origin": "work/github-r47-stable/native/installer/common/release.generated.h",
       "adapted_for_public_tree": false,
@@ -2938,35 +2938,35 @@
       "post_R47_hostname": true
     },
     "installer/common/LEGGIMI.txt": {
-      "sha256": "51c4ad55063447642af558689e7eec65b55ee1b88d318b3fff7455b31edba75b",
+      "sha256": "618b8282bd5b363727cd64b5f868a07e13c09702a893b1df619d9318da87ec70",
       "deployed_release": "QC5-7.3.1-R49",
       "candidate_only": false,
       "post_R47_hostname": true,
       "post_R48_daynight": true
     },
     "installer/common/AVVIO-RAPIDO.txt": {
-      "sha256": "bf156985c61eae8d3b0c91fc0cb95fe1e038397b33fcbfa1440b3edbb92729aa",
+      "sha256": "7261cfb0d37d31c74c2f4cf42d8e85a270e4b5f7bceaccc2d076af97faa2103d",
       "deployed_release": "QC5-7.3.1-R49",
       "candidate_only": false,
       "post_R47_hostname": true,
       "post_R48_daynight": true
     },
     "installer/common/README.md": {
-      "sha256": "74d3716ca5a2340047f9e572b317e17ff49ab3fb086249d6f25bc6639aabd586",
+      "sha256": "d132f559cb7ab72a346ea0b98b8ecb5e68b55fb57d28477538fc29452d7cd582",
       "deployed_release": "QC5-7.3.1-R49",
       "candidate_only": false,
       "post_R47_hostname": true,
       "post_R48_daynight": true
     },
     "installer/common/SOURCE-MANIFEST.json": {
-      "sha256": "d80bea3eb6f7e05f3a3d5c6cdf0d9a2d072ef4c0bd16320a86c7d11b0ea1f622",
+      "sha256": "e6aa34f37d2efc0513846a8e6ffe4d8e6e06e38d08e4280a6612d542f6e36f64",
       "deployed_release": "QC5-7.3.1-R49",
       "candidate_only": false,
       "post_R47_hostname": true,
       "post_R48_daynight": true
     },
     "installer/common/REBUILD-VERIFICATION.json": {
-      "sha256": "9fd491752e331bc00876bcbeb1e2a2e5d7623152cae626b9195441fa6b8f8f51",
+      "sha256": "9bd11872962db0abb1cfe10b51ffc489092a2ffdaade0857bb6f84e9ef7927e0",
       "deployed_release": "QC5-7.3.1-R49",
       "candidate_only": false,
       "post_R47_hostname": true,
@@ -2980,7 +2980,7 @@
       "post_R48_daynight": true
     },
     "installer/common/DIRECT-EXTRACT-VALIDATION.json": {
-      "sha256": "11c8b1945d134275e6a041da615755623b8ff92b879860bd59f334dba00908ac",
+      "sha256": "45378c6560f4d7934e2363326af23905aaf9be3dd944ff5bd6c82a27d1426789",
       "deployed_release": "QC5-7.3.1-R49",
       "candidate_only": false,
       "post_R47_hostname": true,
@@ -3214,6 +3214,18 @@
       "adapted_for_public_tree": false,
       "deployed_release": "QC5-7.3.1-R50",
       "candidate_only": false
+    },
+    "media/native-integrated/native-features/native-actuators/video-gate.h": {
+      "sha256": "0fd2fbb7cac5681ba0ac80efe260717ecc7cf71868ebe3a7599b28e87f52911a",
+      "source_sha256": "0fd2fbb7cac5681ba0ac80efe260717ecc7cf71868ebe3a7599b28e87f52911a",
+      "origin": "QC5-R52-SD/PTZ-R52.patch",
+      "SPDX": [
+        "GPL-3.0-only"
+      ],
+      "adapted_for_public_tree": false,
+      "deployed": true,
+      "deployed_release": "QC5-7.3.1-R52",
+      "candidate_only": false
     }
   },
   "excluded_generated_inputs": [
@@ -3318,7 +3330,7 @@
   "turnkey_native_build": false,
   "source_baseline_release": "QC5-7.3.1-R43-RC1",
   "working_tree_contains_post_R43_audit_fixes": true,
-  "hardware_validation_applies_to": "R51 ships the R50 payload in a complete factory kit. The payload was qualified on one QC5 V82 through the R49 to R50 native update; the cold factory install of this payload was not physically repeated. See R51-validation.json.",
+  "hardware_validation_applies_to": "R51 shipped the R50 payload in a complete factory kit. R52 changes the PTZ readiness gate and stop ownership; every R52 check recorded here is offline and no hardware record was supplied with the R52 package. See R52-validation.json.",
   "deployed_release": "QC5-7.3.1-R50",
-  "runtime_bytes_identical_to": "QC5-7.3.1-R50"
+  "runtime_bytes_identical_to": "QC5 R52 (delta da QC5-7.3.1-R50)"
 }

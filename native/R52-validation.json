@@ -1,0 +1,70 @@
+{
+  "release": "QC5-7.3.1-R52",
+  "date": "2026-12-21",
+  "board": "QC5_YA_CODE_V82",
+  "package_type": "complete extract-to-SD factory kit",
+  "native_payload_sha256": "9f4ff76ccd7305a0ede5b2bcf2d8cf5d214b122b6bb41374bf4cc90469e964d3",
+  "payload_origin": {
+    "base_release": "QC5-7.3.1-R50",
+    "base_note": "base_sha256 68f2202b is the image the R51 kit installs as well, so a camera installed with R51 satisfies the R52 delta pins too.",
+    "base_image_sha256": "68f2202b73df0e1af5897e7d93c3efea6127fc3e2d9c2baa6f40954387dcad15",
+    "delta_from": "QC5 R52 ptz.delta (native update package)",
+    "delta_sha256": "07348da4cfef2a6ab3dcd987cfd5564f32d6fba5885355edd378ff149b5dda04",
+    "reconstruction_uses_only_published_assets": true,
+    "matches_declared_target": true
+  },
+  "loader_sha256": "e83c5c20dbe5f3649538522c71a61df3ba30fffa2adaa1cf7bc2aaad3d9a1f17",
+  "loader_origin": "R52 Q73BOOT.IMG; pins this payload and shares its first 64 bytes with the R49/R50 loaders",
+  "preparer_sha256": "851b61ddc6568aa12eea15e0770340a9768a4b6e92a5bf7550cc970bf4fd2127",
+  "env_helper_sha256": "ca84ea48c44918e78ab346c899b549371ff961ba54f1dc5fc3985c7f14e89bb3",
+  "runtime_changes_from_R51": [
+    "native-features/native-actuators/video-gate.h (new)",
+    "native-features/native-actuators/ptz-controller.h",
+    "native-features/native-actuators/ptz-http.h",
+    "native-continuous/daynight-frontend.h"
+  ],
+  "behaviour_changes": [
+    "Startup calibration waits for three advancing encoder samples over at least 1,5 s; a stalled, reset or missing producer resets the window.",
+    "A latched transport fault issues exactly one stop, keeps its error code and leaves position unknown until a new explicit calibration.",
+    "The IR filter does not move while video is starting or while a stop is pending.",
+    "Manual PTZ is refused with an explicit message while the readiness gate is still open."
+  ],
+  "runtime_unchanged_from_R48": [
+    "kernel",
+    "radio drivers and firmware",
+    "media and image tuning",
+    "audio",
+    "PTZ driver module and homing plan",
+    "SSH and Wi-Fi flash persistence"
+  ],
+  "offline": {
+    "camera_accessed": false,
+    "flash_written": false,
+    "SD_accessed": false,
+    "payload_reconstruction_verified": true,
+    "source_patch_applies_cleanly_to_main": true,
+    "preparer_rebuilt_from_source_twice_identical": true,
+    "preparer_identical_with_ENV_recompiled_from_source": true,
+    "previous_release_rebuild_reproduces_shipped_R51_binaries": true,
+    "mips_preparer_cases_executed_under_qemu_mipsel": 6,
+    "cross_check_R51_preparer_rejects_R52_payload": true,
+    "loader_pin_matches_payload": true,
+    "host_tests": {
+      "video_gate_checks": 28,
+      "ptz_stop_latch_checks": 20,
+      "both_fail_when_the_R52_source_change_is_reverted": true
+    }
+  },
+  "hardware": {
+    "new_physical_test_in_this_release": false,
+    "hardware_record_supplied_with_the_R52_package": false,
+    "cold_factory_install_of_this_payload_physically_repeated": false,
+    "ptz_behaviour_observed_on_real_unit": false
+  },
+  "limits": [
+    "Every check recorded here is offline: no camera was accessed and no flash was written while building this kit.",
+    "The R52 material supplied for this release contained no hardware test record, so neither the cold factory install nor the new PTZ behaviour on a real unit is claimed.",
+    "MicroSD remains necessary for recording and for exporting completed segments to a server.",
+    "FTP transmits credentials and video in clear text; use a trusted network."
+  ]
+}
