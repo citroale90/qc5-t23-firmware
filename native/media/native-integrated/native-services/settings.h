@@ -70,13 +70,24 @@ static int qcs_managed_key(const char *p,size_t n)
  static const char *keys[]={"RECORD_CONTINUOUS","MOTION_ENABLE","MOTION_POST_SECONDS","MOTION_SENSITIVITY","IR_MODE","NTP_ENABLE","NTP_SERVER"};
  for(unsigned i=0;i<sizeof keys/sizeof *keys;i++)if(strlen(keys[i])==key&&!memcmp(p,keys[i],key))return 1;return 0;
 }
-static int qcs_store_locked(int directory,const char *old,const struct qcs_settings *s)
+static int qcs_record_key(const char *p,size_t n,int full){
+ while(n&&qc5_space(*p)){p++;n--;}
+ size_t k=0;while(k<n&&p[k]!='=')k++;if(k==n)return 0;
+ while(k&&qc5_space(p[k-1]))k--;
+ static const char *names[]={"RECORD_REV","RECORD_TARGET","RECORD_EXPORT_EXISTING","RECORD_PATH",
+  "SMB_HOST","SMB_SHARE","SMB_USER","SMB_DOMAIN","SMB_PASSWORD","SMB_PATH","FTP_HOST","FTP_USER",
+  "FTP_PASSWORD","FTP_PATH","RECORD_FTP_PORT",NULL};
+ for(unsigned i=0;names[i]&&(full||!i);i++)if(strlen(names[i])==k&&!memcmp(p,names[i],k))return 1;
+ return 0;
+}
+static int qcs_store_with_profile(int directory,const char *old,const struct qcs_settings *s,const char *extra,int full)
 {
  if(!old||!s||strlen(old)>8192)return 0;char next[8193],suffix[240];size_t used=0,at=0,n=strlen(old);
  if(n>=3&&!memcmp(old,"\xef\xbb\xbf",3)){memcpy(next,old,3);used=at=3;}
  while(at<n){size_t begin=at;while(at<n&&old[at]!='\n')at++;if(at<n)at++;
-  if(!qcs_managed_key(old+begin,at-begin)){if(used+at-begin>=sizeof next)return 0;memcpy(next+used,old+begin,at-begin);used+=at-begin;}}
+  if(!qcs_managed_key(old+begin,at-begin)&&(!extra||!qcs_record_key(old+begin,at-begin,full))){if(used+at-begin>=sizeof next)return 0;memcpy(next+used,old+begin,at-begin);used+=at-begin;}}
  if(used&&next[used-1]!='\n'){if(used+1>=sizeof next)return 0;next[used++]='\n';}
+ if(extra){size_t m=strlen(extra);if(m+used>=sizeof next)return 0;memcpy(next+used,extra,m);used+=m;}
  int count=snprintf(suffix,sizeof suffix,"RECORD_CONTINUOUS=%u\nMOTION_ENABLE=%u\nMOTION_POST_SECONDS=%u\nMOTION_SENSITIVITY=%u\nIR_MODE=%s\nNTP_ENABLE=%u\nNTP_SERVER=%s\n",s->continuous,s->motion,s->post,s->sensitivity,s->ir==2?"auto":s->ir?"night":"day",s->ntp,s->peer);
  if(count<=0||(size_t)count>=sizeof suffix||used+(size_t)count>=sizeof next)return 0;memcpy(next+used,suffix,count);used+=count;next[used]=0;
  struct qcs_settings check;if(!qcs_parse(next,used,&check)||!qcs_equal(&check,s))return 0;
@@ -93,4 +104,6 @@ static int qcs_store_locked(int directory,const char *old,const struct qcs_setti
  if(ok)ok=!fsync(directory);
  if(!ok){unlinkat(directory,fresh,0);unlinkat(directory,backup,0);}memset(next,0,sizeof next);return ok;
 }
+static int qcs_store_locked(int d,const char *old,const struct qcs_settings *s)
+{return qcs_store_with_profile(d,old,s,NULL,0);}
 #endif

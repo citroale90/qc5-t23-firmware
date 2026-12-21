@@ -1,6 +1,6 @@
 # VeePai QC5 T23 firmware tools
 
-Local firmware development for the **QC5_YA_CODE_V82** camera with Ingenic T23DL, GC1084, AIC8800DC USB Wi-Fi, and 8 MiB NOR flash. The current deployed native release is **QC5 Linux 7.3.1 R49 stable** (2026-11-15).
+Local firmware development for the **QC5_YA_CODE_V82** camera with Ingenic T23DL, GC1084, AIC8800DC USB Wi-Fi, and 8 MiB NOR flash. The current deployed native release is **QC5 Linux 7.3.1 R50** (2026-12-21).
 
 The native sources and validation record are in [`native/`](native/README.md).
 The top-level application builder and `src/`, `web/`, `firmware/` still
@@ -12,6 +12,14 @@ source/licensing gaps are documented explicitly.
 The camera serves an Italian/English WebUI, a local H.264 player with audio and talk, RTSP, PTZ, IR and white-light controls, and SD recordings. The Wi-Fi setup page is available on the camera's fallback hotspot. The WebUI can generate Home Assistant controls using the address from which the page is opened. RTSP is configured separately in Generic Camera.
 
 [Italiano](docs/README.it.md) · [Build and install](docs/build.md) · [Credits and licensing](NOTICE.md)
+
+## R50 · Recording settings and archive
+
+[Download the native R49 → R50 SD update](https://github.com/citroale90/qc5-t23-firmware/releases/tag/r50-sd) · [Instructions in Italian and English](docs/R50-release.md) · [Test record](native/R50-validation.json)
+
+Choose motion, continuous or disabled, browse Samba and FTP folders, play recordings and delete selected clips or the whole archive with confirmation. Settings are preserved. Keep the microSD inserted for recording, including when exporting completed clips to a server.
+
+The new package requires the paired native R49 card. Factory firmware and other versions are outside this update's scope. Use the R50 instructions above.
 
 ## R49 stable — Day/Night Auto re-entry
 

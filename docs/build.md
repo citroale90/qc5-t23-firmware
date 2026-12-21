@@ -1,5 +1,7 @@
 # Local build and SD installation
 
+For the **native R49 → R50 SD update**, follow the [R50 guide](R50-release.md).
+
 **This guide builds the legacy Linux 3.10 application release. It does not
 build or install native Linux 7.3.1 R43.** See [`native/README.md`](../native/README.md)
 for the native source export, its tests, required private inputs and current

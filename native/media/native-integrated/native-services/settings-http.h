@@ -25,7 +25,7 @@ static int qnc_save(unsigned field,unsigned value)
 {
  int dir=qnc_directory();if(dir<0)return 0;int lock=qcs_lock(dir);if(lock<0){close(dir);return 0;}
  char text[8193];struct qcs_settings s;int r=qcs_read(dir,text,&s),ok=0;
- if(r>=0){if(field==1)s.continuous=value;else if(field==2)s.motion=value;else if(field==3)s.ir=value;else goto done;ok=qcs_store_locked(dir,text,&s);}
+ if(r>=0){if(field==1)s.continuous=value;else if(field==2)s.motion=value;else if(field==3)s.ir=value;else goto done;ok=field==3?qcs_store_locked(dir,text,&s):qc5_save_legacy(dir,text,&s);}
 done:memset(text,0,sizeof text);close(lock);close(dir);if(ok)qnc_due=0;return ok;
 }
 static int qnc_command(int fd,const char *name)
