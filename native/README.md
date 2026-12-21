@@ -1,4 +1,8 @@
-# Native QC5 Linux 7.3.1 — R49 stable
+# Native QC5 Linux 7.3.1 — R50
+
+[R50 release and update guide](../docs/R50-release.md) · [Validation](R50-validation.json)
+
+The R50 recording service and the Italian/English panel use the existing QC5 recorder and exporter. The native R49 card supplies the common blocks for the update. The two PC tools in [installer/updates](installer/updates) need the data files from the release ZIP. Use the installation guide for R50. The following entries document previous releases.
 
 Current automatic day/night correction is recorded in [R49 validation](R49-validation.json). R48 hostname persistence and R47 calibration are retained. Earlier source receipts below remain historical.
 

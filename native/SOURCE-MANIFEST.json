@@ -1,5 +1,5 @@
 {
-  "release": "QC5-7.3.1-R49",
+  "release": "QC5-7.3.1-R50",
   "files": {
     "ssh/key-core.h": {
       "sha256": "07995a17e338c41ffbad4bef4f510f5e194abc5dc742f267abc9b2de6a7f11be",
@@ -175,11 +175,13 @@
       "adapted_for_public_tree": false
     },
     "common/qc5_provision.h": {
-      "sha256": "cc49170074e7b2a65b1454fbb297ec6e3710e65aafab0e40e20c38c65e791492",
-      "source_sha256": "cc49170074e7b2a65b1454fbb297ec6e3710e65aafab0e40e20c38c65e791492",
-      "origin": "work/kernel-port-latest/build/linux73/native-integrated/native-services/frontend/tree/qc5-t23-firmware/src/qc5_provision.h",
+      "sha256": "17ef37f76bac9ca436be7474c8ee10ddbb4f6546746ca3e3da0897de5fe821b3",
+      "source_sha256": "17ef37f76bac9ca436be7474c8ee10ddbb4f6546746ca3e3da0897de5fe821b3",
+      "origin": "R50/common/qc5_provision.h",
       "SPDX": [],
-      "adapted_for_public_tree": false
+      "adapted_for_public_tree": false,
+      "deployed_release": "QC5-7.3.1-R50",
+      "candidate_only": false
     },
     "common/qc5_record.h": {
       "sha256": "4e0202d7fdaa1e80336316a1a88a151a758626996c9efa71a96823b07ee2d97d",
@@ -586,14 +588,13 @@
       "adapted_for_public_tree": false
     },
     "installer/release.generated.h": {
-      "sha256": "0b08842972b1d6db086db3c04ea065d05800ed1868b9d55fec3d38daf974b7c5",
-      "source_sha256": "0b08842972b1d6db086db3c04ea065d05800ed1868b9d55fec3d38daf974b7c5",
-      "origin": "native/installer/common/release.generated.h",
+      "sha256": "ddf95b2483c03085c3262d224f24511ea98da2e1102b0b15ddcb27812775cf95",
+      "source_sha256": "ddf95b2483c03085c3262d224f24511ea98da2e1102b0b15ddcb27812775cf95",
+      "origin": "R50/installer/release.generated.h",
       "SPDX": [],
       "adapted_for_public_tree": false,
-      "post_R43_generated_update": true,
-      "deployed": true,
-      "deployed_release": "QC5-7.3.1-R46-RC1"
+      "deployed_release": "QC5-7.3.1-R50",
+      "candidate_only": false
     },
     "installer/full-recovery.h": {
       "sha256": "77a345876a18f11ef5004f83ded3059c25a9586f452971a5f67bc7f647b9a059",
@@ -682,21 +683,22 @@
       "adapted_for_public_tree": false
     },
     "boot/readonly-links.generated.h": {
-      "sha256": "a9a1235ca832d2e606e0a303b37d30b53149bd2ed7c325f2868d441b81404867",
-      "source_sha256": "a9a1235ca832d2e606e0a303b37d30b53149bd2ed7c325f2868d441b81404867",
-      "origin": "work/kernel-port-latest/build/linux73/native-integrated/native-release-r43-rc1/flash/root-store/readonly-links.generated.h",
-      "SPDX": [],
-      "adapted_for_public_tree": false
-    },
-    "boot/runtime.generated.h": {
-      "sha256": "91468b9fcb82631c31ed6cb9b344f9605439fd6a22c252a0773c4ee125ae1b2b",
-      "source_sha256": "9f47990983c875f8de5793127c79c549ab08ada8e6f5021f4e8d97af27f3bf97",
-      "origin": "work/kernel-port-latest/build/linux73/native-integrated/native-release-r43-rc1/flash/root-store/runtime.generated.h",
+      "sha256": "d4d7ed1e789fd8d5e7b5fbf3054f102c7e446ed58b3a3620a9d0133242d3dd1b",
+      "source_sha256": "d4d7ed1e789fd8d5e7b5fbf3054f102c7e446ed58b3a3620a9d0133242d3dd1b",
+      "origin": "R50/boot/readonly-links.generated.h",
       "SPDX": [],
       "adapted_for_public_tree": false,
-      "post_R43_generated_update": true,
-      "deployed": true,
-      "deployed_release": "QC5-7.3.1-R44-RC1"
+      "deployed_release": "QC5-7.3.1-R50",
+      "candidate_only": false
+    },
+    "boot/runtime.generated.h": {
+      "sha256": "a61e0fd3caa973e27dca04eed2b6b12b95bcff573fcbeed2fd17213e49675dbc",
+      "source_sha256": "a61e0fd3caa973e27dca04eed2b6b12b95bcff573fcbeed2fd17213e49675dbc",
+      "origin": "R50/boot/runtime.generated.h",
+      "SPDX": [],
+      "adapted_for_public_tree": false,
+      "deployed_release": "QC5-7.3.1-R50",
+      "candidate_only": false
     },
     "media/frontend/config_read.h": {
       "sha256": "4b7a6d154db49871f85e7b68598c0b3eec582196ae62efb6b0b4f77c32ff8f0b",
@@ -1280,22 +1282,26 @@
       "adapted_for_public_tree": false
     },
     "media/native-integrated/native-services/settings-http.h": {
-      "sha256": "c81a315c3cce78dea2fbcbf289318af51929098f27df08c75426549c7ee04607",
-      "source_sha256": "c81a315c3cce78dea2fbcbf289318af51929098f27df08c75426549c7ee04607",
-      "origin": "work/kernel-port-latest/build/linux73/native-integrated/native-r4d40e-intercom-reverb/native-halfduplex/tree/work/kernel-port-latest/build/linux73/native-integrated/native-services/settings-http.h",
+      "sha256": "54656b923dfbf87b88cd0465508a0710479d115c82b7a5bf789a6bfa20ff8e1e",
+      "source_sha256": "54656b923dfbf87b88cd0465508a0710479d115c82b7a5bf789a6bfa20ff8e1e",
+      "origin": "R50/media/native-integrated/native-services/settings-http.h",
       "SPDX": [
         "GPL-3.0-only"
       ],
-      "adapted_for_public_tree": false
+      "adapted_for_public_tree": false,
+      "deployed_release": "QC5-7.3.1-R50",
+      "candidate_only": false
     },
     "media/native-integrated/native-services/settings.h": {
-      "sha256": "036ae4980ed6603c65ac4b9c7987c18c0ee46ab528b9f610564e154c9021dc55",
-      "source_sha256": "036ae4980ed6603c65ac4b9c7987c18c0ee46ab528b9f610564e154c9021dc55",
-      "origin": "work/kernel-port-latest/build/linux73/native-integrated/native-r4d40e-intercom-reverb/native-halfduplex/tree/work/kernel-port-latest/build/linux73/native-integrated/native-services/settings.h",
+      "sha256": "ecb85f1ee71c1a162dc068d429b221d215493e6bf747aed6a33387d9f4dca5b3",
+      "source_sha256": "ecb85f1ee71c1a162dc068d429b221d215493e6bf747aed6a33387d9f4dca5b3",
+      "origin": "R50/media/native-integrated/native-services/settings.h",
       "SPDX": [
         "GPL-3.0-only"
       ],
-      "adapted_for_public_tree": false
+      "adapted_for_public_tree": false,
+      "deployed_release": "QC5-7.3.1-R50",
+      "candidate_only": false
     },
     "media/native-integrated/producer/adapter-input.c": {
       "sha256": "6bd32ffbf4104a93d519cb395690c89107c3d3f7b5028de20002eb069ba4b968",
@@ -2197,14 +2203,13 @@
       "adapted_for_public_tree": false
     },
     "web/index.html": {
-      "sha256": "1b71d74de8e8e7e51bc84df7999cc5b9a7ea26dccaed3d60e1920757fd944b7d",
-      "source_sha256": "7ad62393ed76a45f7b1781bdcabad306b7dd8dfb8c2861e989be881d323bc044",
-      "origin": "work/kernel-port-latest/build/linux73/native-integrated/native-release-r43-rc1/assets/index.html",
+      "sha256": "f0fb48316e8713b4a3dc8840dd8bf65c5cace82c0035d71f3c1e285fe49279a4",
+      "source_sha256": "f0fb48316e8713b4a3dc8840dd8bf65c5cace82c0035d71f3c1e285fe49279a4",
+      "origin": "R50/web/index.html",
       "SPDX": [],
       "adapted_for_public_tree": false,
-      "deployed_release": "QC5-7.3.1-R48",
-      "candidate_only": false,
-      "post_R47_hostname": true
+      "deployed_release": "QC5-7.3.1-R50",
+      "candidate_only": false
     },
     "web/listen.js": {
       "sha256": "b4e12b31eb8be1ee27bcbcb3dd00079cc938109f83b11071aa4792d7431296f2",
@@ -2214,11 +2219,14 @@
       "adapted_for_public_tree": false
     },
     "web/record.js": {
-      "sha256": "b294ff3dd917a515ad9c7e0ed5817e67cae54efca85fa887d0be0b3aa6336a07",
-      "source_sha256": "b294ff3dd917a515ad9c7e0ed5817e67cae54efca85fa887d0be0b3aa6336a07",
-      "origin": "work/kernel-port-latest/build/linux73/native-integrated/native-release-r43-rc1/assets/record.js",
+      "sha256": "223217993196b7aa4d7f28340224569f9dd4e4db61287f286b0b27f3713f9049",
+      "source_sha256": "a4a1316253549b95ba5b3eb1c40239e807c9ab80c097efd08c1518cb3a86a425",
+      "origin": "R50/web/record.js",
       "SPDX": [],
-      "adapted_for_public_tree": false
+      "adapted_for_public_tree": true,
+      "deployed_release": "QC5-7.3.1-R50",
+      "candidate_only": false,
+      "adaptation": "Trailing spaces removed from a blank line in the public copy"
     },
     "web/setup.html": {
       "sha256": "b293242c216fa22d4bc69d4674823204044fbd4b366a7ba4f9b0d78e6a9d3109",
@@ -2989,6 +2997,223 @@
       "deployed_release": "QC5-7.3.1-R49",
       "candidate_only": false,
       "post_R48_daynight": true
+    },
+    "installer/updates/aggiorna_qc5.py": {
+      "sha256": "6c22a534aa8495c2ce2e87bd49f01925b1caeadd4922e292f53046a78ee14b8a",
+      "source_sha256": "6c22a534aa8495c2ce2e87bd49f01925b1caeadd4922e292f53046a78ee14b8a",
+      "origin": "R50/installer/updates/aggiorna_qc5.py",
+      "SPDX": [
+        "GPL-3.0-only"
+      ],
+      "adapted_for_public_tree": false,
+      "host_tool": true
+    },
+    "installer/updates/sd_support.py": {
+      "sha256": "ec674eb752fd6ef6abe23659108eff044660a6e7ed624411ab041df122c2bde6",
+      "source_sha256": "ec674eb752fd6ef6abe23659108eff044660a6e7ed624411ab041df122c2bde6",
+      "origin": "R50/installer/updates/sd_support.py",
+      "SPDX": [
+        "GPL-3.0-only"
+      ],
+      "adapted_for_public_tree": false,
+      "host_tool": true
+    },
+    "media/native-integrated/frontend-feature-info.h": {
+      "sha256": "3ad08818bfcd552fe0ddd2bb7f6ebdebf8790d2b1d189a66ab43334899fe955f",
+      "source_sha256": "3ad08818bfcd552fe0ddd2bb7f6ebdebf8790d2b1d189a66ab43334899fe955f",
+      "origin": "R50/media/native-integrated/frontend-feature-info.h",
+      "SPDX": [
+        "GPL-3.0-only"
+      ],
+      "adapted_for_public_tree": false,
+      "deployed_release": "QC5-7.3.1-R50",
+      "candidate_only": false
+    },
+    "media/native-integrated/frontend-features.c": {
+      "sha256": "c0a4f76f6ed836055c5e46f4ef60fab79a608860355fcee706751880aca2f838",
+      "source_sha256": "c0a4f76f6ed836055c5e46f4ef60fab79a608860355fcee706751880aca2f838",
+      "origin": "R50/media/native-integrated/frontend-features.c",
+      "SPDX": [
+        "GPL-3.0-only"
+      ],
+      "adapted_for_public_tree": false,
+      "deployed_release": "QC5-7.3.1-R50",
+      "candidate_only": false
+    },
+    "media/native-integrated/native-features/admin.h": {
+      "sha256": "b09b59c5c77a7edb1c118d5dbc6221d3f82dff180fb2a4ca8bb4134a2d4ca668",
+      "source_sha256": "b09b59c5c77a7edb1c118d5dbc6221d3f82dff180fb2a4ca8bb4134a2d4ca668",
+      "origin": "R50/media/native-integrated/native-features/admin.h",
+      "SPDX": [
+        "GPL-3.0-only"
+      ],
+      "adapted_for_public_tree": false,
+      "deployed_release": "QC5-7.3.1-R50",
+      "candidate_only": false
+    },
+    "media/native-integrated/native-features/archive-ftp.h": {
+      "sha256": "1e2ca2cc6547d9e60089408eb986d316121dc756199e4001852a6704b7243be6",
+      "source_sha256": "1e2ca2cc6547d9e60089408eb986d316121dc756199e4001852a6704b7243be6",
+      "origin": "R50/media/native-integrated/native-features/archive-ftp.h",
+      "SPDX": [],
+      "adapted_for_public_tree": false,
+      "deployed_release": "QC5-7.3.1-R50",
+      "candidate_only": false
+    },
+    "media/native-integrated/native-features/fat-space.h": {
+      "sha256": "fac1dc705d55158536871ac1635cdf5bfac2454a4fb213f47ae13319da9c9489",
+      "source_sha256": "fac1dc705d55158536871ac1635cdf5bfac2454a4fb213f47ae13319da9c9489",
+      "origin": "R50/media/native-integrated/native-features/fat-space.h",
+      "SPDX": [
+        "GPL-3.0-only"
+      ],
+      "adapted_for_public_tree": false,
+      "deployed_release": "QC5-7.3.1-R50",
+      "candidate_only": false
+    },
+    "media/native-integrated/native-features/feature-http.h": {
+      "sha256": "90c6183f3df0b436511199ebf29c8a34807a1dbf1489f95c403cc42855561db1",
+      "source_sha256": "90c6183f3df0b436511199ebf29c8a34807a1dbf1489f95c403cc42855561db1",
+      "origin": "R50/media/native-integrated/native-features/feature-http.h",
+      "SPDX": [
+        "GPL-3.0-only"
+      ],
+      "adapted_for_public_tree": false,
+      "deployed_release": "QC5-7.3.1-R50",
+      "candidate_only": false
+    },
+    "media/native-integrated/native-features/folder-path.h": {
+      "sha256": "5f54b5c8a66823c2bfc377192a94c316ce96eae155aa480260faad8bd30dc2b8",
+      "source_sha256": "5f54b5c8a66823c2bfc377192a94c316ce96eae155aa480260faad8bd30dc2b8",
+      "origin": "R50/media/native-integrated/native-features/folder-path.h",
+      "SPDX": [],
+      "adapted_for_public_tree": false,
+      "deployed_release": "QC5-7.3.1-R50",
+      "candidate_only": false
+    },
+    "media/native-integrated/native-features/ftp-wire.h": {
+      "sha256": "1125d28f7ae0be8fdc0272868deda45de8a528bcc5ed0acf177f8ec81a879c88",
+      "source_sha256": "1125d28f7ae0be8fdc0272868deda45de8a528bcc5ed0acf177f8ec81a879c88",
+      "origin": "R50/media/native-integrated/native-features/ftp-wire.h",
+      "SPDX": [],
+      "adapted_for_public_tree": false,
+      "deployed_release": "QC5-7.3.1-R50",
+      "candidate_only": false
+    },
+    "media/native-integrated/native-features/nas-play.c": {
+      "sha256": "2b58c4ca7a8c07d97b897e27a7e67caf273a02fdd9898a0b72b4fc02faffae5c",
+      "source_sha256": "2b58c4ca7a8c07d97b897e27a7e67caf273a02fdd9898a0b72b4fc02faffae5c",
+      "origin": "R50/media/native-integrated/native-features/nas-play.c",
+      "SPDX": [
+        "GPL-3.0-only"
+      ],
+      "adapted_for_public_tree": false,
+      "deployed_release": "QC5-7.3.1-R50",
+      "candidate_only": false
+    },
+    "media/native-integrated/native-features/profile.h": {
+      "sha256": "59f60459502415f1bd8493e27c68405dc55877348ba4016ea58e791b405a137f",
+      "source_sha256": "59f60459502415f1bd8493e27c68405dc55877348ba4016ea58e791b405a137f",
+      "origin": "R50/media/native-integrated/native-features/profile.h",
+      "SPDX": [
+        "GPL-3.0-only"
+      ],
+      "adapted_for_public_tree": false,
+      "deployed_release": "QC5-7.3.1-R50",
+      "candidate_only": false
+    },
+    "media/native-integrated/native-features/qc5-profile.h": {
+      "sha256": "fdb511dfa89d58ec94980e753cc7da1615dc4f5fe886d9470f51be641e8904d2",
+      "source_sha256": "fdb511dfa89d58ec94980e753cc7da1615dc4f5fe886d9470f51be641e8904d2",
+      "origin": "R50/media/native-integrated/native-features/qc5-profile.h",
+      "SPDX": [
+        "GPL-3.0-only"
+      ],
+      "adapted_for_public_tree": false,
+      "deployed_release": "QC5-7.3.1-R50",
+      "candidate_only": false
+    },
+    "media/native-integrated/native-features/record-files.h": {
+      "sha256": "3b19c392ea77d75e5d46b8fd3d109ffb6795d49afe09fb2ffa13321700a522c2",
+      "source_sha256": "3b19c392ea77d75e5d46b8fd3d109ffb6795d49afe09fb2ffa13321700a522c2",
+      "origin": "R50/media/native-integrated/native-features/record-files.h",
+      "SPDX": [
+        "GPL-3.0-only"
+      ],
+      "adapted_for_public_tree": false,
+      "deployed_release": "QC5-7.3.1-R50",
+      "candidate_only": false
+    },
+    "media/native-integrated/native-features/sd-index.h": {
+      "sha256": "7b4d08dcbc826c7ed9475bdee65603ff0819e9f7c70ed9641a484e9c03dd30a4",
+      "source_sha256": "7b4d08dcbc826c7ed9475bdee65603ff0819e9f7c70ed9641a484e9c03dd30a4",
+      "origin": "R50/media/native-integrated/native-features/sd-index.h",
+      "SPDX": [],
+      "adapted_for_public_tree": false,
+      "deployed_release": "QC5-7.3.1-R50",
+      "candidate_only": false
+    },
+    "media/native-integrated/white-led-control.h": {
+      "sha256": "9b9030cef6e2bfa9281f8ea97fd62cfebef7d0009c1c51ff6b5c72dad641dd95",
+      "source_sha256": "9b9030cef6e2bfa9281f8ea97fd62cfebef7d0009c1c51ff6b5c72dad641dd95",
+      "origin": "R50/media/native-integrated/white-led-control.h",
+      "SPDX": [
+        "GPL-2.0-only"
+      ],
+      "adapted_for_public_tree": false,
+      "deployed_release": "QC5-7.3.1-R50",
+      "candidate_only": false
+    },
+    "media/native-integrated/wifi-apply.h": {
+      "sha256": "fc09eabcc498d17a33cf5edac6ad6aec05961456660b0206f95dbac5a6b72598",
+      "source_sha256": "fc09eabcc498d17a33cf5edac6ad6aec05961456660b0206f95dbac5a6b72598",
+      "origin": "R50/media/native-integrated/wifi-apply.h",
+      "SPDX": [
+        "GPL-3.0-only"
+      ],
+      "adapted_for_public_tree": false,
+      "deployed_release": "QC5-7.3.1-R50",
+      "candidate_only": false
+    },
+    "media/native-integrated/wifi-status.h": {
+      "sha256": "3cba9f7940de9efc7f1fb1d66e0fc996c6eba2c4f2c20abc0c7e722e29a1c673",
+      "source_sha256": "3cba9f7940de9efc7f1fb1d66e0fc996c6eba2c4f2c20abc0c7e722e29a1c673",
+      "origin": "R50/media/native-integrated/wifi-status.h",
+      "SPDX": [
+        "GPL-3.0-only"
+      ],
+      "adapted_for_public_tree": false,
+      "deployed_release": "QC5-7.3.1-R50",
+      "candidate_only": false
+    },
+    "media/network-native/http-core.generated.h": {
+      "sha256": "ba5b3197a7785d2d9f535cb947ae048b8f66da7a171751657a92e00938ed30de",
+      "source_sha256": "ba5b3197a7785d2d9f535cb947ae048b8f66da7a171751657a92e00938ed30de",
+      "origin": "R50/media/network-native/http-core.generated.h",
+      "SPDX": [],
+      "adapted_for_public_tree": false,
+      "deployed_release": "QC5-7.3.1-R50",
+      "candidate_only": false
+    },
+    "web/motion.js": {
+      "sha256": "6dcd3f59a9b9c1339f453f2dd99cd9448a103d6be26c69af5fde3c8d082d5a63",
+      "source_sha256": "6dcd3f59a9b9c1339f453f2dd99cd9448a103d6be26c69af5fde3c8d082d5a63",
+      "origin": "R50/web/motion.js",
+      "SPDX": [],
+      "adapted_for_public_tree": false,
+      "deployed_release": "QC5-7.3.1-R50",
+      "candidate_only": false
+    },
+    "web/record-playback.js": {
+      "sha256": "941aadd9b123b8c854c756f6f6b8309df8b7d198be60504a1b858b469220af6c",
+      "source_sha256": "941aadd9b123b8c854c756f6f6b8309df8b7d198be60504a1b858b469220af6c",
+      "origin": "R50/web/record-playback.js",
+      "SPDX": [
+        "GPL-3.0-only"
+      ],
+      "adapted_for_public_tree": false,
+      "deployed_release": "QC5-7.3.1-R50",
+      "candidate_only": false
     }
   },
   "excluded_generated_inputs": [
@@ -3093,6 +3318,6 @@
   "turnkey_native_build": false,
   "source_baseline_release": "QC5-7.3.1-R43-RC1",
   "working_tree_contains_post_R43_audit_fixes": true,
-  "hardware_validation_applies_to": "Original R43 baseline plus R44 SSH/radio corrections; see per-file flags and R44-validation.json",
-  "deployed_release": "QC5-7.3.1-R44-RC1"
+  "hardware_validation_applies_to": "R50 from native R49 on one QC5 V82. See R50-validation.json for the scope of the tests.",
+  "deployed_release": "QC5-7.3.1-R50"
 }

@@ -135,7 +135,7 @@ static void provision_status(int fd){
 #endif
  )provision_state="configurazione_hotspot";
 #ifdef QC5_NATIVE_PORTAL
- char b[360];int n=snprintf(b,sizeof(b),"{\"enabled\":%s,\"hotspot\":%s,\"token\":\"%s\",\"state\":\"%s\",\"qr_available\":false}",provision_ready()?"true":"false",provision_ap()?"true":"false",provision_token,provision_state);
+ char b[360];int n=snprintf(b,sizeof(b),"{\"enabled\":%s,\"hotspot\":%s,\"token\":\"%s\",\"state\":\"%s\",\"qr_available\":%s}",provision_ready()?"true":"false",provision_ap()?"true":"false",provision_token,provision_state,qc5_native_qr_ready()?"true":"false");
 #else
  char b[300];int n=snprintf(b,sizeof(b),"{\"enabled\":%s,\"hotspot\":%s,\"token\":\"%s\",\"state\":\"%s\"}",provision_ready()?"true":"false",provision_ap()?"true":"false",provision_token,provision_state);
 #endif

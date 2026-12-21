@@ -44,3 +44,12 @@ or imply complete corresponding-source availability for the whole image.
 See [`docs/open-source-status.md`](docs/open-source-status.md) for the
 component inventory and the distinction between driver source and the
 firmware executed inside the radio.
+
+## R50 recording service
+
+The native web service links [libsmb2](https://github.com/sahlberg/libsmb2)
+by Ronnie Sahlberg and contributors under LGPL-2.1-or-later. See
+`licenses/LGPL-2.1-or-later.txt` and the portal build instructions in
+`docs/R50-release.md`. The update reuses unchanged R49 blocks from the
+owner's memory card. The existing component notices and source limitations
+continue to apply.

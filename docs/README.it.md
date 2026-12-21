@@ -2,7 +2,19 @@
 
 Il progetto riguarda la **QC5_YA_CODE_V82** con Ingenic T23, GC1084,
 AIC8800DC USB e flash NOR da 8 MiB. La versione nativa installata e
-collaudata è **QC5 Linux 7.3.1 R49 stabile**, del 15 novembre 2026.
+collaudata è **QC5 Linux 7.3.1 R50**, del 21 dicembre 2026.
+
+[Scarica l'aggiornamento R49 → R50](https://github.com/citroale90/qc5-t23-firmware/releases/tag/r50-sd) · [Guida e verifiche](R50-release.md)
+
+In **Registrazioni → Impostazioni registrazione** scegli la modalità e la
+destinazione. Puoi sfogliare cartelle Samba e FTP, riprodurre i filmati ed
+eliminare una selezione o l'intero archivio con conferma. La microSD serve
+anche per inviare i nuovi segmenti completati al server.
+
+Usa la microSD abbinata alla tua R49 nativa. Il pacchetto R50 non è adatto
+alla prima installazione su firmware di fabbrica.
+
+## Versioni precedenti
 
 La R49 corregge il passaggio Notte → Auto: verifica subito la luce con IR
 spenti e torna a Giorno quando la luce è sufficiente. Al buio rimane in Notte.

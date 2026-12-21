@@ -1,0 +1,63 @@
+{
+  "release": "QC5-7.3.1-R50",
+  "date": "2026-12-21",
+  "upgrade_from": "QC5-7.3.1-R49",
+  "board": "QC5_YA_CODE_V82",
+  "native_payload_sha256": "68f2202b73df0e1af5897e7d93c3efea6127fc3e2d9c2baa6f40954387dcad15",
+  "portal_sha256": "777fef131a4b8a6f5e50ebc40d5ab1eaff263cdbb912c5bc88e9499782cb9d61",
+  "runtime_changes": [
+    "bin/qc5-native-portal",
+    "usr/share/qc5/www/index.html",
+    "usr/share/qc5/www/motion.js",
+    "usr/share/qc5/www/record-playback.js",
+    "usr/share/qc5/www/record.js"
+  ],
+  "package": {
+    "asset": "QC5-R50-SD.zip",
+    "bytes": 263121,
+    "sha256": "b1559507c19db594718239c96f7c600f18461656e54a73230ae4ce4cb654920f",
+    "type": "native R49 SD update",
+    "factory_installation": false,
+    "reconstructed_files_match_hardware_update": true
+  },
+  "offline": {
+    "install_models": [
+      "install",
+      "restore",
+      "bad-forward",
+      "zero-native"
+    ],
+    "protocols": [
+      "local microSD fixture",
+      "signed SMB3 fixture",
+      "passive FTP loopback with MLSD and SIZE"
+    ],
+    "local_clips": 137,
+    "local_pages": 3,
+    "webui": [
+      "Italian",
+      "English"
+    ],
+    "deletion": "synthetic recordings only",
+    "playback": "Chrome, lab MKV, seek, pause, resume, WebAudio path and resource release",
+    "public_portal_rebuild_matches": true
+  },
+  "hardware": {
+    "updated_units": 1,
+    "read_only_ram_preview": true,
+    "receipt_phase": 8,
+    "trigger_consumed": true,
+    "protected_hashes_unchanged": true,
+    "recording_off": true,
+    "settings_unchanged": true,
+    "filenames_unchanged": true,
+    "ptz_calibrated": true,
+    "webui_review_and_cancel": true,
+    "real_deletions": false,
+    "live_remote_settings_applied": false
+  },
+  "limits": [
+    "MicroSD remains necessary for recording and exporting completed segments.",
+    "No private NAS access, real deletion or physical speaker verification in this test."
+  ]
+}

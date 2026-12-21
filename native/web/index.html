@@ -83,7 +83,7 @@ footer a{color:var(--accent);text-decoration:none}
 .rec-dot.active{background:var(--red);animation:pulse 1s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
 .rec-time{font-family:var(--fm);font-size:.78rem;color:var(--text-dim)}
-.rec-list{margin-top:10px;max-height:200px;overflow-y:auto}
+#rec-older[hidden]{display:none}.rec-item .rec-info time{color:var(--text);font-weight:600}.rec-list{margin-top:10px;max-height:340px;overflow-y:auto}
 .rec-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-family:var(--fm);font-size:.75rem;gap:8px}
 .rec-item:last-child{border-bottom:none}
 .rec-item .rec-info{flex:1;color:var(--text-dim)}
@@ -101,6 +101,76 @@ footer a{color:var(--accent);text-decoration:none}
 .motion-info .val{color:var(--accent)}
 .motion-info .alert{color:var(--red)}
 a.btn{text-decoration:none}.rec-item{flex-wrap:wrap}.rec-item .rec-info{min-width:150px;overflow-wrap:anywhere}.rec-item a.btn{display:inline-flex;width:auto}.card-body{transition:padding .2s}.card.open .card-body{max-height:none}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+</style>
+<style>
+#rec-dialog{margin:auto;padding:20px;max-width:min(94vw,480px);width:100%;max-height:92dvh;border:1px solid var(--border);border-radius:14px;color:var(--text);background:var(--bg-card);box-shadow:0 12px 60px #0006}
+#rec-dialog::backdrop{background:#050a14aa}
+#rec-dialog h3{margin-bottom:10px;font-size:1.04rem}
+#rec-dialog p{font-size:.84rem;line-height:1.5;overflow-wrap:anywhere;margin:8px 0;color:var(--text-dim)}
+#rec-dialog label{display:block;font-size:.84rem;margin-top:12px;min-width:0}
+#rec-dialog input,#rec-dialog select{display:block;margin-top:5px;width:100%;min-width:0;padding:10px;font:inherit;font-size:1rem;border-radius:6px;border:1px solid var(--border);color:var(--text);background:var(--bg)}
+#rec-dialog :focus-visible{outline:2px solid var(--accent)}
+#rec-dialog .rec-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#rec-dialog #ra-actions{position:sticky;bottom:-20px;background:var(--bg-card);padding:14px 0 16px}
+#rec-dialog #ra-error{color:#ff6969}
+#rec-dialog #ra-save:not(.off){color:var(--bg);background:var(--accent)}
+#rec-dialog [hidden],#card-rec [hidden]{display:none!important}
+#ra-links{display:grid;grid-template-columns:1fr;margin:12px 0}
+#ra-links .btn{min-width:0;padding:10px 8px;white-space:normal}
+#ra-open{color:var(--accent);border-color:var(--accent)}
+#rec-dialog #ra-save{white-space:normal}
+
+#rec-dialog details{margin:14px 0;border-top:1px solid var(--border);padding-top:12px}
+#rec-dialog summary{cursor:pointer;font-size:.88rem;line-height:1.55;overflow-wrap:anywhere}
+#ra-account summary{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#ra-account:not([open]) #ra-server{font-weight:600}
+#ra-account[open] #ra-edit{display:none}
+#ra-account[open] summary:after{content:"▴"}
+#ra-edit,#rec-dialog #ra-browse{color:var(--accent)}
+#ra-folder-row{display:flex;align-items:flex-end;gap:8px}
+#ra-folder-row label{flex:1}
+#ra-folder-row #ra-browse{width:auto;min-height:42px}
+#rec-dialog #ra-folder,#rec-dialog #ra-destination{color:var(--text);border-left:3px solid var(--accent);padding:4px 10px}
+#ra-picker .btn{min-height:42px;white-space:normal;overflow-wrap:anywhere;min-width:0}
+#ra-picker button:disabled{opacity:.5;cursor:default}
+#ra-crumbs{display:flex;align-items:center;flex-wrap:wrap;gap:6px;max-height:17dvh;overflow:auto}
+#ra-crumbs .btn{width:auto;max-width:100%;padding:6px 9px;color:var(--accent)}
+#ra-dirs{max-height:36dvh;overflow:auto;margin:8px 0}
+#ra-dirs .btn{display:flex;width:100%;text-align:left;align-items:center;gap:12px;background:none;border:0;border-bottom:1px solid var(--border);border-radius:0;font:inherit;font-size:.91rem}
+#ra-dirs .btn:before{content:"";flex:none;width:20px;height:16px;background:var(--accent);clip-path:polygon(0 0,40% 0,54% 17%,100% 17%,100% 100%,0 100%)}
+#ra-dirs .btn:after{content:"›";margin-left:auto;font-size:1.1rem}
+#ra-dirs .btn:hover{background:var(--bg-hover)}
+#rec-dialog #ra-choose{color:var(--bg);background:var(--accent)}
+#ra-more{width:100%}
+#rec-list .rec-item{row-gap:8px}
+
+#rec-bulk{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:8px;margin:12px 0 4px;align-items:stretch}
+#rec-bulk label{display:flex;align-items:center;gap:8px;font-size:.81rem;min-height:36px;cursor:pointer}
+#rb-count{align-self:center;text-align:right;font-size:.8rem;color:var(--accent)}
+#rec-bulk .btn,#rb-dialog .btn{min-width:0;padding:10px 6px;white-space:normal;overflow-wrap:anywhere}
+#rec-bulk button:disabled{opacity:.48;cursor:default}
+#card-rec .rec-check{width:19px;height:19px;flex:none;accent-color:var(--accent);cursor:pointer}
+#rec-list .rec-item{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto auto auto;gap:8px 6px;padding:10px 2px}
+#rec-list .rec-item .rec-info{min-width:0}
+#rec-list .rec-picked{background:rgba(34,211,238,.09)}
+#rec-list .rec-select{display:grid;place-items:center;min-height:34px;cursor:pointer}
+#rec-list .rec-item .btn{min-height:34px;display:grid;place-items:center}
+#rb-dialog{margin:auto;padding:20px;max-width:min(94vw,440px);width:100%;max-height:88dvh;border:1px solid var(--border);border-radius:14px;color:var(--text);background:var(--bg-card);box-shadow:0 12px 60px #0006}
+#rb-dialog::backdrop{background:#050a14aa}
+#rb-dialog h3{font-size:1.04rem}
+#rb-detail,#rb-result{font-size:.86rem;line-height:1.5;margin:10px 0;white-space:pre-line;overflow-wrap:anywhere}
+#rb-items{list-style:none;padding:0;max-height:26vh;overflow:auto;font-size:.8rem}
+#rb-items li{border-top:1px solid var(--border);padding:7px 0;overflow-wrap:anywhere}
+#rb-progress{width:100%;accent-color:var(--accent);margin-bottom:6px}
+#rb-buttons{display:flex;gap:10px;margin-top:12px}
+#rb-buttons .btn{flex:1}
+@media(max-width:610px){
+ #rec-list .rec-item{grid-template-columns:28px minmax(0,1fr) auto auto}
+ #rec-list .rec-info{grid-column:2/4}
+ #rec-list .rec-item .btn:first-of-type{grid-column:2}
+ #rec-bulk .btn,#rb-dialog .btn{font-size:.75rem}
+}
+#rec-dialog #ra-detail{white-space:pre-line}
 </style>
 </head>
 <body>
@@ -162,20 +232,100 @@ a.btn{text-decoration:none}.rec-item{flex-wrap:wrap}.rec-item .rec-info{min-widt
     <h2>&#128308; Registrazioni</h2><span class="chv">&#9654;</span>
   </div>
   <div class="card-body">
-    <p id="record-status" style="font-size:.82rem;line-height:1.6">Lettura del registratore…</p>
-    <p style="font-size:.78rem;color:var(--text-dim);line-height:1.6;margin:10px 0">La registrazione avviene nella camera. La destinazione si imposta nel file <code>config.txt</code>.</p>
-    <button class="btn off" id="rec-stop-now" onclick="recStopNow()" hidden disabled>■ Ferma registrazione in corso</button>
+    <p id="record-status" role="status" style="font-size:.82rem;line-height:1.6">Lettura del registratore…</p>
+    <div id="ra-links">
+     <button type="button" class="btn" id="ra-open" onclick="recSettings()">Impostazioni registrazione</button>
+    </div>
+    <dialog id="rec-dialog" aria-labelledby="ra-title">
+     <form method="dialog" id="ra-form" autocomplete="off">
+      <h3 id="ra-title">Impostazioni registrazione</h3>
+      <p id="ra-detail"></p>
+      <div id="ra-fields" hidden>
+       <label><span data-ra="Recording mode">Modalità di registrazione</span>
+        <select id="ra-mode"><option value="0" data-ra="Disabled">Disattivata</option><option value="1" data-ra="On motion">Su movimento</option><option value="2" data-ra="Continuous">Continua</option></select></label>
+       <div id="ra-move" class="rec-pair">
+        <label><span data-ra="Sensitivity (0–100)">Sensibilità (0–100)</span><input id="ra-sensitivity" type="number" min="0" max="100" required></label>
+        <label><span data-ra="After motion (s)">Dopo il movimento (s)</span><input id="ra-post" type="number" min="1" max="60" required></label>
+       </div>
+       <label><span data-ra="Save videos to">Dove salvare i video</span>
+        <select id="ra-target"><option value="sd">microSD</option><option value="smb">NAS · Samba</option><option value="ftp">Server FTP</option></select></label>
+       <div id="ra-net">
+        <details id="ra-account">
+         <summary><span id="ra-server"></span><span id="ra-edit" data-ra="Edit">Modifica</span></summary>
+         <label><span data-ra="Server name or address">Nome o indirizzo del server</span><input id="ra-host" maxlength="199" placeholder="nas.local" autocapitalize="off" spellcheck="false"></label>
+         <label id="ra-samba"><span data-ra="Shared folder name">Nome della cartella condivisa</span><input id="ra-share" maxlength="127" placeholder="Video" autocapitalize="off" spellcheck="false"></label>
+         <div class="rec-pair">
+          <label><span data-ra="Username">Nome utente</span><input id="ra-user" maxlength="127" autocapitalize="off" spellcheck="false"></label>
+          <label>Password<input id="ra-pass" type="password" autocomplete="new-password" maxlength="255"></label>
+         </div>
+         <p id="ra-hint"></p>
+        </details>
+        <p id="ra-ftp" data-ra="Leave the path empty to browse from your FTP home folder. Use FTP only on a trusted network. Passwords and videos are sent unencrypted.">Lascia vuoto il percorso per sfogliare dalla cartella iniziale FTP. Usa solo reti fidate. Password e video viaggiano in chiaro.</p>
+        <div id="ra-folder-row">
+         <label><span data-ra="Subfolder (optional)">Sottocartella (facoltativa)</span><input id="ra-path" maxlength="255" autocapitalize="off" spellcheck="false"></label>
+         <button type="button" class="btn" id="ra-browse" data-ra="Browse" aria-controls="ra-picker">Sfoglia</button>
+        </div>
+        <p id="ra-folder" role="status"></p>
+       </div>
+       <details id="ra-advanced">
+        <summary data-ra="Advanced">Avanzate</summary>
+        <div class="rec-pair" id="ra-protocol">
+         <label><span data-ra="Port">Porta</span><input id="ra-port" type="number" min="1" max="65535"></label>
+         <label id="ra-domain-wrap"><span data-ra="Domain (optional)">Dominio (facoltativo)</span><input id="ra-domain" maxlength="127" autocapitalize="off"></label>
+        </div>
+        <p id="ra-require" data-ra="Requires passive FTP, MLSD and SIZE.">Il server deve supportare FTP passivo, MLSD e SIZE.</p>
+        <label><span data-ra="Segment length in seconds (fixed)">Durata segmento in secondi (fissa)</span><input id="ra-seconds" type="number" min="60" max="60" readonly></label>
+       </details>
+       <p data-ra="Keep the microSD inserted. The QC5 saves completed clips on the card and copies new clips to the selected server. The list shows only the saved destination.">Lascia inserita la microSD. La QC5 salva i filmati sulla scheda e copia i nuovi video sul server scelto. L’elenco mostra solo la destinazione salvata.</p>
+      </div>
+      <section id="ra-picker" hidden>
+       <div id="ra-crumbs"></div>
+       <p id="ra-feedback" role="status"></p>
+       <div id="ra-dirs"></div>
+       <button type="button" class="btn" id="ra-more" data-ra="More folders">Altre cartelle</button>
+       <p id="ra-destination"></p>
+       <div class="rec-pair">
+        <button type="button" class="btn" id="ra-back" data-ra="Cancel">Annulla</button>
+        <button type="button" class="btn" id="ra-choose" data-ra="Use this folder">Usa questa cartella</button>
+       </div>
+      </section>
+      <p id="ra-error" role="alert"></p>
+      <div id="ra-actions" class="rec-pair">
+       <button class="btn" type="button" id="ra-cancel" data-ra="Cancel">Annulla</button>
+       <button class="btn" id="ra-save" type="submit">Salva</button>
+      </div>
+     </form>
+    </dialog>
     <div class="sec-label">Rilevamento del movimento</div>
     <button class="btn" id="motion-btn" onclick="motionToggle()" disabled>Attiva registrazione su movimento</button>
     <p id="motion-status" role="status" style="font-size:.78rem;color:var(--text-dim);line-height:1.6;margin:8px 0 16px">Lettura del rilevatore locale…</p>
-    <div class="sec-label">File Registrati</div>
+    <div class="sec-label" id="rec-source">File registrati</div>
     <button class="btn" onclick="recLoadList()">&#128260; Aggiorna lista</button>
     <div id="rec-player" style="display:none;margin:12px 0">
       <p id="rec-player-status" role="status" style="font-size:.78rem;margin-bottom:8px;color:var(--text-dim)"></p>
-      <video id="rec-video" controls style="width:100%;max-height:300px;background:#000;border-radius:6px"></video>
+      <video id="rec-video" controls playsinline style="width:100%;max-height:300px;background:#000;border-radius:6px"></video>
       <button class="btn off" onclick="recPlayerClose()" style="margin-top:6px;width:auto;padding:6px 12px">&#10005; Chiudi</button>
     </div>
+    <div id="rec-bulk" hidden>
+      <label><input id="rb-visible" type="checkbox" class="rec-check" onchange="recPickLoaded(this.checked)"><span id="rb-label">Seleziona in elenco</span></label>
+      <span id="rb-count" role="status"></span>
+      <button id="rb-selected" type="button" class="btn off" disabled onclick="recBulk(false)">Elimina selezione</button>
+      <button id="rb-all" type="button" class="btn off" disabled onclick="recBulk(true)">Elimina tutto</button>
+    </div>
+    <p id="rb-result" role="status" hidden></p>
+    <dialog id="rb-dialog" aria-labelledby="rb-title" aria-describedby="rb-detail">
+      <h3 id="rb-title"></h3>
+      <p id="rb-detail" role="status"></p>
+      <ul id="rb-items" hidden></ul>
+      <progress id="rb-progress" hidden></progress>
+      <div id="rb-buttons">
+        <button id="rb-cancel" class="btn" type="button" autofocus>Annulla</button>
+        <button id="rb-confirm" class="btn off" type="button" hidden disabled>Elimina</button>
+      </div>
+    </dialog>
     <div class="rec-list" id="rec-list"></div>
+    <p id="rec-message" role="status" style="color:var(--text-dim);margin:8px 0;font-size:.8rem"></p>
+    <button class="btn" id="rec-older" hidden>Mostra precedenti</button>
   </div>
 </div>
 
@@ -277,6 +427,33 @@ a.btn{text-decoration:none}.rec-item{flex-wrap:wrap}.rec-item .rec-info{min-widt
 <script>
 (function (catalogs) {
   'use strict';
+  Object.assign(catalogs.en.strings, {
+    'File registrati':'Recordings','File sul NAS':'Files on the NAS','Mostra precedenti':'Show earlier recordings',
+    'Nessun video salvato sul NAS.':'No videos saved on the NAS.',
+    'Lettura dei filmati…':'Loading recordings…','NAS non disponibile. Riprova con Aggiorna lista.':'NAS unavailable. Try refreshing the list.',
+    'Lettore occupato. Riprova tra poco.':'Player busy. Try again shortly.',
+    'Elenco FTP non disponibile.':'FTP listing unavailable.',
+    'File sulla microSD':'Files on the microSD card','La destinazione si imposta in':'Set the destination in','con':'using','(sd, smb o ftp).':'(sd, smb or ftp).',
+    'Nessun video salvato sulla microSD.':'No videos saved on the microSD card.',
+    'Il video apparirà quando il file sarà chiuso.':'The video will appear when the file is closed.',
+    'Registrazione continua disattivata.':'Continuous recording is off.',
+    'Registrazione continua attiva.':'Continuous recording is on.',
+    'Registrazione su movimento in corso.':'Recording a motion event.',
+    'Salvataggio in corso…':'Saving…',
+    'Segmenti di circa un minuto.':'Segments last about one minute.',
+    'Spazio libero sulla microSD non disponibile.':'Free space on the microSD card is unavailable.',
+    'Sulla microSD restano circa {free} MB su {total} MB.':'About {free} MB of {total} MB are free on the microSD card.',
+    'Impossibile salvare il video. Controlla la destinazione.':'Unable to save the video. Check the destination.',
+    'microSD non disponibile.':'microSD card unavailable.',
+    'Registrazione su movimento disattivata.':'Motion recording is off.',
+    'Rilevamento in avvio…':'Starting motion detection…',
+    'Movimento rilevato.':'Motion detected.',
+    'In attesa di movimento.':'Waiting for motion.',
+    'La registrazione continua resta attiva.':'Continuous recording stays on.',
+    'In attesa che la scena torni ferma.':'Waiting for the scene to be still.',
+    'Comando non disponibile su questa versione.':'Control unavailable on this version.',
+  });
+
 
   const languages = { it: 'Italiano' };
   for (const [code, catalog] of Object.entries(catalogs)) languages[code] = catalog.name;
