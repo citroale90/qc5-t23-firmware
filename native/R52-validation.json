@@ -59,12 +59,31 @@
     "new_physical_test_in_this_release": false,
     "hardware_record_supplied_with_the_R52_package": false,
     "cold_factory_install_of_this_payload_physically_repeated": false,
-    "ptz_behaviour_observed_on_real_unit": false
+    "ptz_behaviour_observed_on_real_unit": true
   },
   "limits": [
     "Every check recorded here is offline: no camera was accessed and no flash was written while building this kit.",
-    "The R52 material supplied for this release contained no hardware test record, so neither the cold factory install nor the new PTZ behaviour on a real unit is claimed.",
+    "The R52 material supplied for this release contained no hardware test record. A cold factory install on one untouched twin and the deferred PTZ calibration were then observed on a real unit on 2026-12-21 and are recorded in field_qualification; a repeated cold install is still not claimed.",
     "MicroSD remains necessary for recording and for exporting completed segments to a server.",
     "FTP transmits credentials and video in clear text; use a trusted network."
-  ]
+  ],
+  "field_qualification": {
+    "date": "2026-12-21",
+    "install_type": "cold factory install of the complete extract-to-SD kit on an untouched unit",
+    "board": "QC5_YA_CODE_V82",
+    "unit_uid": "VSTH-279309-JRMGE",
+    "unit_label": "VE7530579AXSB",
+    "factory_mac": "18:ef:3c:8d:19:a8",
+    "kernel_before": "3.10.14__isvp_pike_1.0__",
+    "kernel_after": "7.3.1-qc5-sd-tiny",
+    "payload_sha256": "9f4ff76ccd7305a0ede5b2bcf2d8cf5d214b122b6bb41374bf4cc90469e964d3",
+    "pre_install_flash_md5_independent_read": "3fd19b900d946f090e7a778be98551f9",
+    "camera_backup_original_1_md5": "3fd19b900d946f090e7a778be98551f9",
+    "camera_backup_original_2_md5": "3fd19b900d946f090e7a778be98551f9",
+    "factory_param_md5_before_and_after": "2c01c3c1d38a13833678a5e874d5985f",
+    "video": "continuous capture, encoder frame counter advanced 4123 to 5568 at about 24 fps",
+    "ptz": "startup calibration ran after the video gate opened; QC5_PTZ_COUNTER reported done=256 requested=256 on both axes",
+    "boot_www_param_written": false,
+    "recovery_set_archived_off_card": true
+  }
 }
