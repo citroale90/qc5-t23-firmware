@@ -1,6 +1,6 @@
 # VeePai QC5 T23 firmware tools
 
-Local firmware development for the **QC5_YA_CODE_V82** camera with Ingenic T23DL, GC1084, AIC8800DC USB Wi-Fi, and 8 MiB NOR flash. The current deployed native release is **QC5 Linux 7.3.1 R52** (2026-12-21).
+Local firmware development for the **QC5_YA_CODE_V82** camera with Ingenic T23DL, GC1084, AIC8800DC USB Wi-Fi, and 8 MiB NOR flash. The current deployed native release is **QC5 Linux 7.3.1 R52** (2026-12-21). **R53** (2026-12-22) is published as a pre-release.
 
 The native sources and validation record are in [`native/`](native/README.md).
 The top-level application builder and `src/`, `web/`, `firmware/` still
@@ -12,6 +12,12 @@ source/licensing gaps are documented explicitly.
 The camera serves an Italian/English WebUI, a local H.264 player with audio and talk, RTSP, PTZ, IR and white-light controls, and SD recordings. The Wi-Fi setup page is available on the camera's fallback hotspot. The WebUI can generate Home Assistant controls using the address from which the page is opened. RTSP is configured separately in Generic Camera.
 
 [Italiano](docs/README.it.md) · [Build and install](docs/build.md) · [Credits and licensing](NOTICE.md)
+
+## R53 · Pre-release · Day, Night and Auto without a microSD
+
+[Download the R53 complete kit](https://github.com/citroale90/qc5-t23-firmware/releases/tag/r53-sd) · [Release notes](docs/R53-release.md) · [Validation record](native/R53-validation.json)
+
+The optical filter no longer needs a card. The payload is reconstructed from the official delta and matches its published target hash. It is a pre-release: no host test covers the new branch, no camera has been updated to R53, and the locally rebuilt cold preparer does not reproduce the shipped R52 binary byte for byte.
 
 ## R52 · PTZ calibration deferred until video is stable
 
