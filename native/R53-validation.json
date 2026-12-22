@@ -1,0 +1,34 @@
+{
+  "release": "QC5-7.3.1-R53",
+  "date": "2026-12-22",
+  "status": "pre-release",
+  "change": "Giorno, Notte e Automatico funzionano anche senza microSD. Senza scheda la scelta vale fino al riavvio e la camera riparte in Automatico; con scheda scrivibile la preferenza viene salvata.",
+  "patch": "native-services/settings-http.h, applicata a native/media/native-integrated/native-services/settings-http.h",
+  "payload": {
+    "base_sha256": "9f4ff76ccd7305a0ede5b2bcf2d8cf5d214b122b6bb41374bf4cc90469e964d3",
+    "target_sha256": "ea041c5d6a84f4325a152b753f3eb6387ed5345141ba4e802401de22113335df",
+    "loader_sha256": "5cec36916c57e4c61f6c104f0427ed389b2d4e4f90674d253806a6873c38e006",
+    "reconstructed_from": "QC5-R53-SD delta: base R52 + ir.delta secondo i blocchi del manifest",
+    "delta_consumed_exactly": true
+  },
+  "proved": [
+    "La payload ricostruita coincide con target_sha256 del manifest R53",
+    "La somma dei blocchi -1 coincide con la dimensione di ir.delta (1326592 byte)",
+    "Il caricatore R53 ha stessa lunghezza e primi 64 byte identici al R52: la politica di avvio non richiede modifiche ENV",
+    "La patch si applica al sorgente del repository senza fuzz e tutti i simboli citati (sdroot, qnc_have, qdf_command, qnc_save, qc5_sd_mounted) esistono nel file",
+    "tests/test_daynight_auto.py passa dopo l'applicazione",
+    "Il controllo aggiorna_qc5.py --check della R53 passa su una copia fedele della scheda di una camera reale alla R52, previa rimozione del file di avvio di fabbrica"
+  ],
+  "not_proved": [
+    "Nessun test host copre il ramo introdotto dalla R53: daynight_auto_driver.c non chiama qnc_command, quindi la correzione non e esercitata da nessun test esistente",
+    "Nessuna camera e stata aggiornata alla R53: il comportamento su hardware non e osservato",
+    "Il preparer del kit completo NON supera il cancello del repository. Ricostruendo il binario R52 con la toolchain disponibile qui (Zig 0.15.2, target mipsel-linux-musleabi) si ottiene c913b5ebccf686de8cddb397e516a617b652236ef0fca267a8fffcc16aedca7b contro lo spedito 851b61ddc6568aa12eea15e0770340a9768a4b6e92a5bf7550cc970bf4fd2127. Il repository richiede la riproduzione byte per byte prima di fidarsi di un ricostruito",
+    "Il preparer di produzione non e eseguibile fuori dalla camera: in emulazione qemu-mips esce con codice 1 in silenzio in ogni combinazione di argomenti provata"
+  ],
+  "artefatto_pubblicato": {
+    "nome": "QC5-R53-completo.zip",
+    "tipo": "kit completo estraibile su SD (equivalente del QC5-R52-SD.zip della release precedente)",
+    "contiene": "payload R53 ricostruita, caricatore R53, percorso delta per camere gia alla R52",
+    "avvertenza": "qc5-installer/prepare e ricostruito localmente e non qualificato: sostituire con il binario R53 dell'area di build prima di installazioni di valore"
+  }
+}

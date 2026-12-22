@@ -1,6 +1,6 @@
-# Native QC5 Linux 7.3.1 — R52
+# Native QC5 Linux 7.3.1 — R53 (pre-release)
 
-[R52 release and install guide](../docs/R52-release.md) · [Validation](R52-validation.json)
+[R53 release notes](../docs/R53-release.md) · [Validation](R53-validation.json) · [R52 release and install guide](../docs/R52-release.md) · [R52 validation](R52-validation.json)
 
 R52 defers startup PTZ calibration until the encoder stream is stable (three advancing samples over at least 1,5 s), issues exactly one stop per latched transport fault while keeping position unknown until a new explicit calibration, and holds the IR filter while video is starting or a stop is pending. It ships as a complete extract-to-SD kit, so a camera still on factory firmware reaches it without a PC. The cold preparer is rebuilt for this payload and the loader is the R52 loader that pins it; see [installer/common](installer/common/README.md) for the pinning constraints and the toolchain equivalence gate.
 
