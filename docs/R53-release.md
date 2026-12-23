@@ -46,28 +46,78 @@ una scheda usata per un'installazione a freddo va ripulita prima di usare il
 percorso delta. Misurato su una copia fedele della scheda di una camera reale alla
 R52: con il trigger presente il controllo rifiuta, senza il trigger passa.
 
+## Prove sul campo — 23 dicembre 2026
+
+**Installazione a freddo su una gemella vergine** (`VE7530569MMFO`, MAC
+`18:ef:3c:6d:59:75`). Il runtime in flash è `d1a66b6f…`, identico alla regione
+runtime della capsula R53, mentre la R52 vale `262a5db7…`: la release installata
+quindi è nota dal contenuto, non dedotta dal kernel, che è lo stesso stringa in
+entrambe. Le due letture di backup da 8 MiB coincidono tra loro (`4772f1f5…`) e il
+PARAM registrato nel backup è identico al PARAM ancora vivo in flash
+(`3940d55f…`), che per progettazione non viene mai scritto. `prepare.log` riporta
+`QC5_UNIT_PAIR_PREPARED independent_reads=2 no_flash_writes=1`.
+
+**Aggiornamento R52 → R53 con il percorso delta** (`VSTH-279309-JRMGE`). La
+ricevuta `Q73LOG.BIN` contiene il digest `ea041c5d…`, cioè il payload scritto. Il
+PARAM di fabbrica è rimasto `2c01c3c1…` prima e dopo, e **la chiave SSH persistente
+non è stata sovrascritta**: le banche riservate di `qc5-wifi-config` e
+`qc5-ssh-key` sopravvivono alla riscrittura della capsula. Video continuo a ~25 fps
+su entrambe, `rtsp-state` pronto.
+
+Una terza unità, la reference `VE9517658BFZN` senza motore PTZ, risultava già in
+esecuzione alla R53 prima di queste prove.
+
+Due dettagli operativi emessi dalle prove. Il primo: `uname -r` **non distingue le
+release**, tutte `7.3.1-qc5-sd-tiny`; l'identificazione passa dalla ricevuta o
+dall'md5 del runtime. Il secondo: il kit **non porta credenziali Wi-Fi in radice**,
+quindi una camera vergine parte in hotspot e va configurata a mano. È la scelta
+dichiarata del completo R52, ma conviene saperlo prima.
+
+## Difetto trovato e corretto nel kit completo
+
+Il primo tentativo su una camera vergine si è fermato con
+`QC5_INSTALLER_FAILED_HASH_MISMATCH` e `qc5-backups` vuoto. La causa era nel kit:
+`run.sh` verifica lo stesso preparer due volte, dalla scheda (riga 36) e dopo la
+copia in RAM (riga 64), e l'assemblaggio aveva aggiornato solo la prima, lasciando
+in riga 64 l'hash del preparer R52. Il fallimento è avvenuto **prima di qualsiasi
+scrittura in flash**, quindi la camera è rimasta di fabbrica senza danni.
+Riassemblato e ripubblicato: `QC5-R53-completo.zip` sha256
+`3d4ebc2c83c4fce17cf5e72e6bf724ce48701aa5cc594f3b3c5359981e89d7ef`.
+
 ## Cosa non è provato
 
-- Nessun test host copre il ramo nuovo: `tests/daynight_auto_driver.c` non chiama
-  `qnc_command`, quindi `tests/test_daynight_auto.py` passa ma non esercita la
-  correzione.
-- Nessuna camera è stata aggiornata alla R53: il comportamento su hardware non è
-  osservato.
-- Il preparer del kit completo **non supera il cancello del repository**. Ricostruire
-  il binario R52 con la toolchain disponibile qui (Zig 0.15.2, target
-  `mipsel-linux-musleabi`, la 0.13.0 pinzata non era disponibile) produce
-  `c913b5eb…` contro lo spedito `851b61dd…`. La R52 era stata pubblicata solo dopo
-  aver riprovato che la toolchain riproduceva i binari precedenti byte per byte;
-  qui quella riproduzione non si ottiene.
+- Nessun test host copre il ramo introdotto dalla R53: `tests/daynight_auto_driver.c`
+  non chiama `qnc_command`, quindi `tests/test_daynight_auto.py` passa ma non
+  esercita la correzione.
+- Il comportamento del filtro ottico senza microSD non è stato collaudato: le prove
+  hanno confermato installazione, identità, video e rete, non i tre comandi
+  Giorno/Notte/Auto a scheda rimossa.
+- Il preparer ricostruito ha eseguito due installazioni reali con esito verificato,
+  ma **non riproduce byte per byte** il binario qualificato: ricostruendo il R52 con
+  la toolchain disponibile (Zig 0.15.2, `mipsel-linux-musleabi`) si ottiene
+  `c913b5eb…` contro lo spedito `851b61dd…`. Questo repository richiede quella
+  riproduzione prima di fidarsi di un ricostruito, quindi la release resta
+  pre-release finché non si usa il binario della propria area di build.
 
-Fino a quel riassetto questo artefatto resta una pre-release.
 
 ## English summary
 
-R53 makes Day, Night and Auto work without a microSD. Without a card the choice
-lasts until reboot and the camera returns to Auto; with a writable card it is
-saved. The full-kit payload is reconstructed from the official delta and matches
-the published target hash. Two caveats are recorded rather than hidden: no host
-test exercises the new branch, and the locally rebuilt cold preparer does not
-reproduce the shipped R52 binary byte for byte, which is the gate this repository
-requires before a rebuilt preparer is trusted.
+R53 makes Day, Night and Auto work without a microSD: without a card the choice
+lasts until reboot and the camera returns to Auto, while a writable card persists
+it. The full-kit payload is reconstructed from the official delta and matches the
+published target hash `ea041c5d…`.
+
+Field evidence from 2026-12-23 covers a cold install on an untouched twin
+(`VE7530569MMFO`), an R52 to R53 delta update (`VSTH-279309-JRMGE`), and a
+reference unit already running R53. The factory PARAM is unchanged in both paths,
+the persistent SSH host key survives the capsule rewrite, and capture stays
+continuous at about 25 fps. The cold install also proved the locally rebuilt
+preparer behaves correctly: its two independent 8 MiB reads agree with each other
+and its recorded PARAM matches the PARAM still in flash.
+
+Two caveats remain, and they are why this is still a pre-release. No host test
+exercises the new branch, and the rebuilt cold preparer does not reproduce the
+shipped R52 binary byte for byte (`c913b5eb…` against `851b61dd…`), which is the
+gate this repository sets before a rebuilt preparer is trusted. The kit also
+carries no root `config.txt`, so a factory camera starts in hotspot mode and needs
+one manual provisioning step.
