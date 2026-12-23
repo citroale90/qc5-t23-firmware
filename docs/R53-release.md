@@ -84,6 +84,33 @@ scrittura in flash**, quindi la camera è rimasta di fabbrica senza danni.
 Riassemblato e ripubblicato: `QC5-R53-completo.zip` sha256
 `3d4ebc2c83c4fce17cf5e72e6bf724ce48701aa5cc594f3b3c5359981e89d7ef`.
 
+## Difetto di contabilità nel repository, corretto il 23 dicembre
+
+Pubblicare la R53 aveva aggiornato `native/installer/release.generated.h` e
+`native/installer/common/release.generated.h` alla payload `ea041c5d…`, ma quei due
+file sono **generate**: `build_preparer.py` li riscrive da `--payload` a ogni build,
+quindi la copia committata è il registro dell'ultimo kit qualificato dal repository,
+non un input. Tre voci di manifest ne pinano i byte (`native/SOURCE-MANIFEST.json`
+due volte, `native/installer/common/SOURCE-MANIFEST.json` una) e la stessa voce di
+`settings-http.h`, il vero sorgente della correzione R53, non era stata aggiornata.
+Risultato: la suite di `main` segnava 5 guasti e il kit R52 descritto in `common/`
+dichiarava una payload diversa da quella pinata nel suo file.
+
+Corretto riportando i due pin al contenuto R52 (`07fe6d78…`), registrando la patch
+R53 nel manifest con `deployed_release: QC5-7.3.1-R53` e aggiungendo
+`tests/test_native_r53_full_package.py`, che asserisce la R53 **dal proprio record**
+come già fa il test della R51. La regola è ora scritta in `native/SOURCE-MANIFEST.json`
+e in `native/R53-validation.json`: il digest autoritativo della R53 è quello del
+record, non un file generato. Il nuovo test è stato verificato per mutazione — cinque
+manomissioni distinte fanno fallire ciascuna un solo controllo: il vecchio hash nel
+manifest, il pin R53 rimesso nei file generati, un segnaposto diverso alla riga 64 di
+`run.sh.in`, una ricevuta delta con payload errato, l'hash del preparer tolto dal record.
+
+`native/installer/common/run.sh.in` verifica il preparer due volte, alle righe 36 e
+64, e usa **lo stesso** segnaposto `@PREPARE_SHA@`: il template del repository non può
+produrre la divergenza che ha bloccato la camera vergine, che nasce da un assemblaggio
+esterno del kit. Il test lo rende esplicito.
+
 ## Cosa non è provato
 
 - Nessun test host copre il ramo introdotto dalla R53: `tests/daynight_auto_driver.c`
@@ -121,3 +148,13 @@ shipped R52 binary byte for byte (`c913b5eb…` against `851b61dd…`), which is
 gate this repository sets before a rebuilt preparer is trusted. The kit also
 carries no root `config.txt`, so a factory camera starts in hotspot mode and needs
 one manual provisioning step.
+
+Publishing R53 had also moved the two generated `release.generated.h` pins to the
+R53 payload, which broke three manifest pins and left the R52 kit record claiming a
+payload its own file no longer matched, so `main` reported five failures. Those
+generated files are a build record, regenerated from `--payload`, so they are back
+at the R52 content, the R53 source change is now recorded in
+`native/SOURCE-MANIFEST.json` as `QC5-7.3.1-R53`, and
+`tests/test_native_r53_full_package.py` asserts R53 from its own record instead of
+the working tree — the rule R52 already set when R51 broke. Each guard was checked
+by mutation.

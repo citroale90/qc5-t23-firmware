@@ -1,5 +1,6 @@
 {
-  "release": "QC5-7.3.1-R52",
+  "release": "QC5-7.3.1-R53",
+  "generated_pin_files_hold_the_last_qualified_kit": "installer/release.generated.h and installer/common/release.generated.h are rewritten from --payload by build_preparer.py, so the committed copies record the last kit the repository qualified (QC5-R52-SD) and are pinned by this manifest and by native/installer/common/SOURCE-MANIFEST.json. Publishing a release moves them only together with both manifests and with the previous release test, which must then assert its own record instead of the working tree.",
   "files": {
     "ssh/key-core.h": {
       "sha256": "07995a17e338c41ffbad4bef4f510f5e194abc5dc742f267abc9b2de6a7f11be",
@@ -1282,15 +1283,16 @@
       "adapted_for_public_tree": false
     },
     "media/native-integrated/native-services/settings-http.h": {
-      "sha256": "54656b923dfbf87b88cd0465508a0710479d115c82b7a5bf789a6bfa20ff8e1e",
+      "sha256": "e367df3686fe38050b59e38fd1340dcfc87f5c30632368f6035248ae6690ffb3",
       "source_sha256": "54656b923dfbf87b88cd0465508a0710479d115c82b7a5bf789a6bfa20ff8e1e",
-      "origin": "R50/media/native-integrated/native-services/settings-http.h",
+      "origin": "R53/native-services/settings-http.h",
       "SPDX": [
         "GPL-3.0-only"
       ],
       "adapted_for_public_tree": false,
-      "deployed_release": "QC5-7.3.1-R50",
-      "candidate_only": false
+      "deployed_release": "QC5-7.3.1-R53",
+      "candidate_only": false,
+      "post_R53_daynight_without_sd": true
     },
     "media/native-integrated/native-services/settings.h": {
       "sha256": "ecb85f1ee71c1a162dc068d429b221d215493e6bf747aed6a33387d9f4dca5b3",

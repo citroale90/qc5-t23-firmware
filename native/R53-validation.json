@@ -34,8 +34,12 @@
     "nome": "QC5-R53-completo.zip",
     "tipo": "kit completo estraibile su SD (equivalente del QC5-R52-SD.zip della release precedente)",
     "contiene": "payload R53 ricostruita, caricatore R53, percorso delta per camere gia alla R52",
-    "avvertenza": "qc5-installer/prepare e ricostruito localmente e non qualificato: sostituire con il binario R53 dell'area di build prima di installazioni di valore"
+    "avvertenza": "qc5-installer/prepare e ricostruito localmente e non qualificato: sostituire con il binario R53 dell'area di build prima di installazioni di valore",
+    "zip_sha256": "3d4ebc2c83c4fce17cf5e72e6bf724ce48701aa5cc594f3b3c5359981e89d7ef",
+    "preparer_sha256": "a4f8c8568815cf88dc59feed3cb4703f9cd8e1f6e6aeb8b0bd5c5a402206d69a",
+    "preparer_bytes": 86224
   },
+  "regola_pin_del_repository": "La payload R53 non viene scritta in native/installer/release.generated.h ne in native/installer/common/release.generated.h: build_preparer.py le rigenera da --payload, quindi le copie committate sono il registro dell'ultimo kit qualificato dal repository (QC5-R52-SD) e sono pinate da native/SOURCE-MANIFEST.json e da native/installer/common/SOURCE-MANIFEST.json. Il digest autoritativo della R53 e questo file.",
   "field_qualification": {
     "cold_install": {
       "unit_label": "VE7530569MMFO",
