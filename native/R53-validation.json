@@ -1,0 +1,79 @@
+{
+  "release": "QC5-7.3.1-R53",
+  "date": "2026-12-22, aggiornata al 2026-12-23 con le prove sul campo",
+  "status": "pre-release",
+  "change": "Giorno, Notte e Automatico funzionano anche senza microSD. Senza scheda la scelta vale fino al riavvio e la camera riparte in Automatico; con scheda scrivibile la preferenza viene salvata.",
+  "patch": "native-services/settings-http.h, applicata a native/media/native-integrated/native-services/settings-http.h",
+  "payload": {
+    "base_sha256": "9f4ff76ccd7305a0ede5b2bcf2d8cf5d214b122b6bb41374bf4cc90469e964d3",
+    "target_sha256": "ea041c5d6a84f4325a152b753f3eb6387ed5345141ba4e802401de22113335df",
+    "loader_sha256": "5cec36916c57e4c61f6c104f0427ed389b2d4e4f90674d253806a6873c38e006",
+    "reconstructed_from": "QC5-R53-SD delta: base R52 + ir.delta secondo i blocchi del manifest",
+    "delta_consumed_exactly": true
+  },
+  "proved": [
+    "La payload ricostruita coincide con target_sha256 del manifest R53",
+    "La somma dei blocchi -1 coincide con la dimensione di ir.delta (1326592 byte)",
+    "Il caricatore R53 ha stessa lunghezza e primi 64 byte identici al R52: la politica di avvio non richiede modifiche ENV",
+    "La patch si applica al sorgente del repository senza fuzz e tutti i simboli citati (sdroot, qnc_have, qdf_command, qnc_save, qc5_sd_mounted) esistono nel file",
+    "tests/test_daynight_auto.py passa dopo l'applicazione",
+    "Il controllo aggiorna_qc5.py --check della R53 passa su una copia fedele della scheda di una camera reale alla R52, previa rimozione del file di avvio di fabbrica",
+    "Installazione a freddo della R53 su una gemella vergine (VE7530569MMFO, MAC 18:ef:3c:6d:59:75): runtime /dev/mtd0ro = d1a66b6fbb2f483768a975837b3b8d65, che coincide con la regione runtime della capsula R53 e differisce dalla R52 (262a5db7e96535e73f6c5ad11f32fe13)",
+    "Aggiornamento R52 -> R53 su una camera esistente (VSTH-279309-JRMGE) con il percorso delta: la ricevuta Q73LOG.BIN riporta il digest payload ea041c5d6a84f432…, quindi la release scritta non dedotta dal kernel, che e identico fra le release",
+    "Il PARAM di fabbrica non e cambiato in nessuno dei due percorsi: md5 2c01c3c1d38a13833678a5e874d5985f prima e dopo sulla camera aggiornata; sulla vergine il PARAM vivo (3940d55f8c12960330d9bbb7fa1ffdea) coincide con la regione PARAM del backup prodotto dall'installer",
+    "La chiave SSH persistente non viene sovrascritta: dopo laggiornamento R53 l'host key e rimasta identica a quella fissata all'installazione R52",
+    "Cattura video continua dopo laggiornamento: contatore del codificatore in avanzamento (~25 fps) su entrambe le camera, rtsp-state QRT73_READY",
+    "Una terza unita (VE9517658BFZN, unita di riferimento senza motore PTZ) risulta gia in esecuzione alla R53 da prima di queste prove"
+  ],
+  "not_proved": [
+    "Nessun test host copre il ramo introdotto dalla R53: daynight_auto_driver.c non chiama qnc_command, quindi la correzione non e esercitata da nessun test esistente",
+    "Il preparer del kit completo NON supera il cancello del repository. Ricostruendo il binario R52 con la toolchain disponibile qui (Zig 0.15.2, target mipsel-linux-musleabi) si ottiene c913b5ebccf686de8cddb397e516a617b652236ef0fca267a8fffcc16aedca7b contro lo spedito 851b61ddc6568aa12eea15e0770340a9768a4b6e92a5bf7550cc970bf4fd2127. Il repository richiede la riproduzione byte per byte prima di fidarsi di un ricostruito",
+    "Il preparer ricostruito ha eseguito due installazioni reali con esito verificato, ma non riproduce byte per byte il binario qualificato: resta fuori dal cancello del repository, quindi la release non promuovibile a stabile"
+  ],
+  "artefatto_pubblicato": {
+    "nome": "QC5-R53-completo.zip",
+    "tipo": "kit completo estraibile su SD (equivalente del QC5-R52-SD.zip della release precedente)",
+    "contiene": "payload R53 ricostruita, caricatore R53, percorso delta per camere gia alla R52",
+    "avvertenza": "qc5-installer/prepare e ricostruito localmente e non qualificato: sostituire con il binario R53 dell'area di build prima di installazioni di valore",
+    "zip_sha256": "3d4ebc2c83c4fce17cf5e72e6bf724ce48701aa5cc594f3b3c5359981e89d7ef",
+    "preparer_sha256": "a4f8c8568815cf88dc59feed3cb4703f9cd8e1f6e6aeb8b0bd5c5a402206d69a",
+    "preparer_bytes": 86224
+  },
+  "regola_pin_del_repository": "La payload R53 non viene scritta in native/installer/release.generated.h ne in native/installer/common/release.generated.h: build_preparer.py le rigenera da --payload, quindi le copie committate sono il registro dell'ultimo kit qualificato dal repository (QC5-R52-SD) e sono pinate da native/SOURCE-MANIFEST.json e da native/installer/common/SOURCE-MANIFEST.json. Il digest autoritativo della R53 e questo file.",
+  "field_qualification": {
+    "cold_install": {
+      "unit_label": "VE7530569MMFO",
+      "mac": "18:ef:3c:6d:59:75",
+      "address": "192.168.4.168",
+      "backup_unit": "unit-KgBalN",
+      "original_1_md5": "4772f1f531da17a69bfa097032eb54fd",
+      "original_2_md5": "4772f1f531da17a69bfa097032eb54fd",
+      "param_md5_live": "3940d55f8c12960330d9bbb7fa1ffdea",
+      "param_md5_inside_backup": "3940d55f8c12960330d9bbb7fa1ffdea",
+      "prepare_log": [
+        "QC5_FACTORY_LAYOUT_ACCEPTED",
+        "QC5_UNIT_PAIR_PREPARED independent_reads=2 no_flash_writes=1",
+        "QC5 native7.3 per-unit pair verified"
+      ],
+      "wifi": "partita in hotspot perche il kit non porta credenziali in radice, provisioning manuale poi associazione"
+    },
+    "delta_update": {
+      "unit_uid": "VSTH-279309-JRMGE",
+      "unit_label": "VE7530579AXSB",
+      "mac": "18:ef:3c:8d:19:a8",
+      "receipt_payload": "ea041c5d6a84f4325a152b753f3eb6387ed5345141ba4e802401de22113335df",
+      "param_md5_before_and_after": "2c01c3c1d38a13833678a5e874d5985f",
+      "ssh_host_key": "invariata"
+    }
+  },
+  "difetti_corretti": [
+    {
+      "segnalato_il": "2026-12-23",
+      "sintomo": "QC5_INSTALLER_FAILED_HASH_MISMATCH su camera vergine, qc5-backups rimasto vuoto, camera tornata al firmware di fabbrica",
+      "causa": "run.sh verifica lo stesso preparer due volte: da scheda (riga 36) e dopo la copia in RAM (riga 64). Lassemblaggio del kit aveva aggiornato solo la riga 36, lasciando in riga 64 lhash del preparer R52 851b61dd",
+      "effetto": "fallimento bloccato prima di qualsiasi scrittura in flash: nessun danno",
+      "correzione": "riga 64 allineata, md5 di run.sh rigenerato in entrambe le occorrenze in qc5-run, CHECKSUMS rigenerato",
+      "asset_ripubblicato": "QC5-R53-completo.zip sha256 3d4ebc2c83c4fce17cf5e72e6bf724ce48701aa5cc594f3b3c5359981e89d7ef"
+    }
+  ]
+}

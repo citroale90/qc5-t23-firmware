@@ -31,6 +31,10 @@ done:memset(text,0,sizeof text);close(lock);close(dir);if(ok)qnc_due=0;return ok
 static int qnc_command(int fd,const char *name)
 {
  unsigned mode;if(!strcmp(name,"irauto"))mode=2;else if(!strcmp(name,"ircutday"))mode=0;else if(!strcmp(name,"ircutnig"))mode=1;else return 0;
+ /* R53: no removable medium is needed to control the optical filter.
+  * Forget any prior card state so a newly mounted card is applied again.
+  * For a mounted card keep save-before-ack, including error reporting. */
+ if(!qc5_sd_mounted(sdroot,0)){qnc_have=0;return qdf_command(fd,name);}
  if(qnc_save(3,mode))qdf_command(fd,name);else{const char *e="{\"ok\":false,\"result\":\"Configurazione SD non salvata\"}";http_reply(fd,503,"application/json",e,strlen(e));}return 1;
 }
 static void qnc_handle(int fd,const char *method,const char *path,const char *headers,char *body,size_t available,long long deadline)

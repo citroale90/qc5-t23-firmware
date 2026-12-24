@@ -2,7 +2,9 @@
 
 Il progetto riguarda la **QC5_YA_CODE_V82** con Ingenic T23, GC1084,
 AIC8800DC USB e flash NOR da 8 MiB. La versione nativa installata e
-collaudata è **QC5 Linux 7.3.1 R52**, del 21 dicembre 2026.
+collaudata è **QC5 Linux 7.3.1 R52**, del 21 dicembre 2026. La **R53**, del 22 dicembre 2026, è pubblicata come pre-release.
+
+[Kit R53 (pre-release)](https://github.com/citroale90/qc5-t23-firmware/releases/tag/r53-sd) · [Nota R53](R53-release.md) · [Verifiche R53](../native/R53-validation.json)
 
 [Scarica il kit SD R52](https://github.com/citroale90/qc5-t23-firmware/releases/tag/r52-sd) · [Guida e verifiche](R52-release.md)
 
