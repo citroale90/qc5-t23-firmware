@@ -117,6 +117,31 @@ python3 native/installer/common/build_sd_package.py --base-kit base --prepared p
 # atteso QC5-R52-SD.zip ab9894d0067795436823ad50e79420fbc203797729417fcc6629bc69dd79caf6
 ```
 
+## Qualifica sul campo — 21 dicembre 2026
+
+Il kit è stato installato su una **gemella mai toccata** (`QC5_YA_CODE_V82`,
+unità `VSTH-279309-JRMGE` / `VE7530579AXSB`, MAC di fabbrica `18:ef:3c:8d:19:a8`)
+con la sola estrazione nella radice di una FAT32/MBR e avvio tenendo Reset.
+Passaggio da `3.10.14__isvp_pike_1.0__` a `7.3.1-qc5-sd-tiny`.
+
+Prove raccolte sull'unità reale:
+
+* le due letture di backup da 8 MiB salvate dalla camera (`original-1.bin`,
+  `original-2.bin`) coincidono fra loro **e** con un dump indipendente della flash
+  acquisito via rete prima di ogni scrittura: md5 `3fd19b900d946f090e7a778be98551f9`;
+* il PARAM di fabbrica non è cambiato, md5 `2c01c3c1d38a13833678a5e874d5985f` prima
+  e dopo, a conferma che BOOT, WWW e PARAM non sono stati scritti;
+* il journal U-Boot `Q73LOG.BIN` riporta l'impronta del payload scritto,
+  `9f4ff76c…`, cioè il target della release;
+* **comportamento PTZ R52 osservato**: la calibrazione di avviamento è partita dopo
+  l'apertura della finestra video, non all'accensione, e `QC5_PTZ_COUNTER` ha indicato
+  `done=256 requested=256` su entrambi gli assi;
+* captura continua: il contatore dei fotogrammi dell codificatore è avanzato da 4123
+  a 5568 in pochi secondi, circa 24 fps.
+
+Resta **non** dichiarata l'installazione a freddo ripetuta: qui c'è un solo esemplare,
+quindi `cold_factory_install_of_this_payload_physically_repeated` rimane falso.
+
 ## English summary
 
 R52 delivers the PTZ readiness change — startup calibration waits for three advancing
@@ -126,5 +151,6 @@ starting or a stop is pending — inside a complete extract-to-SD kit, so a came
 on factory firmware reaches it with extraction plus Reset and no PC step. The loader is
 the R52 loader that pins this payload and matches the previous loaders' first 64 bytes;
 the cold preparer was rebuilt for it after re-proving the toolchain reproduces the
-shipped R51 binaries byte-for-byte. All R52 checks recorded here are offline: no camera
-was accessed, no flash written, and no hardware observation is claimed.
+shipped R51 binaries byte-for-byte. The R52 build checks recorded above are offline: no camera was accessed and no flash was
+written while building the kit. The field observation added on 2026-12-21 is recorded in
+`native/R52-validation.json` under `field_qualification`.

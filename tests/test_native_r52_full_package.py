@@ -77,13 +77,47 @@ class R52FullKit(unittest.TestCase):
     def test_validation_keeps_the_qualification_boundary_explicit(self):
         proof = json.loads((ROOT / 'native/R52-validation.json').read_text())
         self.assertTrue(proof['payload_origin']['matches_declared_target'])
+        # The offline block describes how the kit was built, the field block below
+        # describes what was observed on a unit afterwards: both stay true at once.
         self.assertFalse(proof['hardware']['new_physical_test_in_this_release'])
         self.assertFalse(proof['hardware']['hardware_record_supplied_with_the_R52_package'])
         self.assertFalse(proof['hardware']['cold_factory_install_of_this_payload_physically_repeated'])
-        self.assertFalse(proof['hardware']['ptz_behaviour_observed_on_real_unit'])
+        self.assertTrue(proof['hardware']['ptz_behaviour_observed_on_real_unit'])
         self.assertFalse(proof['offline']['camera_accessed'])
         self.assertFalse(proof['offline']['flash_written'])
-        self.assertTrue(proof['offline']['host_tests']['both_fail_when_the_R52_source_change_is_reverted'])
+        self.assertTrue(proof['offline']['host_tests'][
+            'both_fail_when_the_R52_source_change_is_reverted'])
+        self.assertTrue(any('repeated cold install is still not claimed' in line
+                            for line in proof['limits']))
+
+    def test_field_qualification_is_a_receipt_not_an_inference(self):
+        field = json.loads((ROOT / 'native/R52-validation.json').read_text()
+                          )['field_qualification']
+        self.assertEqual(field['payload_sha256'], PAYLOAD)
+        self.assertEqual(field['kernel_before'], '3.10.14__isvp_pike_1.0__')
+        self.assertEqual(field['kernel_after'], '7.3.1-qc5-sd-tiny')
+        self.assertFalse(field['boot_www_param_written'])
+        self.assertTrue(field['recovery_set_archived_off_card'])
+        # Three independent reads of the same 8 MiB must agree, or the backup is
+        # not evidence of the state the installer found.
+        reads = {field['pre_install_flash_md5_independent_read'],
+                 field['camera_backup_original_1_md5'],
+                 field['camera_backup_original_2_md5']}
+        self.assertEqual(len(reads), 1)
+        self.assertRegex(reads.pop(), r'^[0-9a-f]{32}$')
+        self.assertRegex(field['factory_param_md5_before_and_after'], r'^[0-9a-f]{32}$')
+        self.assertIn('done=256 requested=256', field['ptz'])
+
+    def test_the_same_unit_carries_the_same_factory_PARAM_into_R53(self):
+        # The unit updated to R53 is the one qualified here, and neither release
+        # may write PARAM: a mismatch would mean one of the two receipts is wrong.
+        r53 = json.loads((ROOT / 'native/R53-validation.json').read_text())
+        r52 = json.loads((ROOT / 'native/R52-validation.json').read_text())['field_qualification']
+        self.assertEqual(r53['field_qualification']['delta_update']['mac'], r52['factory_mac'])
+        self.assertEqual(r53['field_qualification']['delta_update']['unit_uid'], r52['unit_uid'])
+        self.assertEqual(r53['field_qualification']['delta_update']['param_md5_before_and_after'],
+                         r52['factory_param_md5_before_and_after'])
+        self.assertEqual(r52['payload_sha256'], r53['payload']['base_sha256'])
 
     def test_R52_source_rules_are_present_in_the_portal_headers(self):
         actuators = ROOT / 'native/media/native-integrated/native-features/native-actuators'
