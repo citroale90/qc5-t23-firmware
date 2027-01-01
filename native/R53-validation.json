@@ -2,6 +2,9 @@
   "release": "QC5-7.3.1-R53",
   "date": "2026-12-22, aggiornata al 2026-12-23 con le prove sul campo",
   "status": "pre-release",
+  "superseded_by": "QC5-7.3.1-R55",
+  "superseded_il": "2027-01-01",
+  "nota_superamento": "Il contenuto della R53 e incluso nella payload della R55, diventata la release di riferimento. Questa release resta pubblicata come riferimento storico e non viene promossa.",
   "change": "Giorno, Notte e Automatico funzionano anche senza microSD. Senza scheda la scelta vale fino al riavvio e la camera riparte in Automatico; con scheda scrivibile la preferenza viene salvata.",
   "patch": "native-services/settings-http.h, applicata a native/media/native-integrated/native-services/settings-http.h",
   "payload": {
