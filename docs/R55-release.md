@@ -80,10 +80,11 @@ R55 makes the RTSP stream survive short TCP stalls and keeps a single RTSP reade
 full kit installs R55 content including the R54 portal and WebUI changes. The payload was
 rebuilt offline from the official deltas with each package's own `reconstruct()`, and the
 runtime region of the result matches `/dev/mtd0ro` of four cameras already running R55 —
-which is the strongest evidence in this record. The cold kit ships a preparer rebuilt
-here with Zig 0.15.2: byte-identical to the field-proven R53 preparer apart from the two
-32-byte payload-pin occurrences, but the repository's own gate (reproducing the shipped
-R52 binary, which needs the pinned Zig 0.13.0) is still unmet, so R55 stays pre-release.
-No cold install of this kit has been performed yet, no host test covers the new RTSP
-behaviour, and the repository does not yet mirror the build-area tree: `Web-R54.patch`
-applies to nine of its ten files and `live.html` does not match either copy in the repo.
+which is the strongest evidence in this record and why R55 is the reference release. The
+cold kit ships a preparer rebuilt here with Zig 0.15.2: byte-identical to the field-proven
+R53 preparer apart from the two 32-byte payload-pin occurrences, but the repository's own
+gate (reproducing the shipped R52 binary, which needs the pinned Zig 0.13.0) is still unmet.
+Promotion was decided with that gate open, so two items stay declared rather than buried: no
+cold install of this kit has been performed yet, no host test covers the new RTSP behaviour,
+and the repository does not yet mirror the build-area tree — `Web-R54.patch` applies to nine
+of its ten files and `live.html` does not match either copy in the repo.

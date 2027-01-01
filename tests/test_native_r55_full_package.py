@@ -20,7 +20,7 @@ DELTA_BYTES = 1449472
 RUNTIME_MD5 = 'f91fbb1966ad311a9fb44bc0a1401e60'
 ENV_TEMPLATE = 'ca84ea48c44918e78ab346c899b549371ff961ba54f1dc5fc3985c7f14e89bb3'
 PREPARER = '0b5dbb1141f09e9724991ad59eefba3094f45fe99585f57539535f89a27f0cce'
-ASSET_SHA = 'd38e2070fd8d13583f9a45ba58f93f1d857ad7206a62c084c8566f6695ad8645'
+ASSET_SHA = 'b217d1525576f304eafa67b729701786933452b1c3dbd757647ce05d2e71ff25'
 PATCH = 'native/patches/RTSP-R55.patch'
 PATCH_SHA = '19b40608c04ce91c940afaa0f0ecf17af2f1a1f32028b82237a143f1320aed9c'
 
@@ -31,7 +31,12 @@ class R55Record(unittest.TestCase):
 
     def test_record_describes_the_R55_rtsp_change(self):
         self.assertEqual(self.proof['release'], RELEASE)
-        self.assertEqual(self.proof['status'], 'pre-release')
+        self.assertEqual(self.proof['status'], 'stable')
+        self.assertEqual(self.proof['promossa_il'], '2027-01-01')
+        # Promotion must not launder the open items: the reason field has to name them.
+        why = self.proof['perche_stabile']
+        self.assertIn('cancello formale', why)
+        self.assertIn('installazione a freddo', why)
         self.assertIn('RTSP', self.proof['change'])
         self.assertEqual(self.proof['payload']['target_sha256'], PAYLOAD)
         self.assertEqual(self.proof['payload']['base_sha256'], BASE)
@@ -39,6 +44,11 @@ class R55Record(unittest.TestCase):
         self.assertEqual(self.proof['payload']['delta_bytes'], DELTA_BYTES)
         self.assertEqual(self.proof['payload']['delta_sha256'], DELTA)
         self.assertTrue(self.proof['payload']['delta_consumed_exactly'])
+
+    def test_R53_declares_itself_superseded_by_this_release(self):
+        r53 = json.loads((ROOT / 'native/R53-validation.json').read_text())
+        self.assertEqual(r53['superseded_by'], RELEASE)
+        self.assertEqual(r53['status'], 'pre-release')
 
     def test_the_chain_runs_R53_to_R54_to_R55(self):
         r53 = json.loads((ROOT / 'native/R53-validation.json').read_text())
