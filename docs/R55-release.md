@@ -46,11 +46,14 @@ Due fatti misurati, entrambi nel verbolo:
 
 ## Assemblatore validato a ritroso
 
-Il kit e assemblato da `scripts/qc5-completo.py` (area di lavoro del progetto). Validato
+Il kit e assemblato da `tools/qc5_completo.py`, e la payload e ricostruita da
+`tools/qc5_ricostruisci.py`. Validato
 a ritroso: partendo dal kit R52 e dai materiali R53 reproduce il kit R53 pubblicato con
 **20 file byte-identici su 24 comuni**, inclusi `run.sh`, `qc5-run`, `manifest.json`,
 `PACCHETTO.json` e tutti i binari; differiscono solo i testi scritti a mano. La prova ha
-corretto tre difetti dell'assemblatore prima di toccare la R55.
+corretto tre difetti dell'assemblatore prima di toccare la R55, e la copia del repository
+e stata rieseguita: produce `run.sh`, `qc5-run`, `manifest.json` e `PACCHETTO.json`
+identici a quelli del kit pubblicato.
 
 Le guardie ora sono automatiche: **le due righe che verificano il preparer in `run.sh`
 (36 e 64) sono riscritte dallo stesso valore e un controllo finale lo pretende** — il
