@@ -1,0 +1,66 @@
+{
+  "release": "QC5-7.3.1-R55",
+  "importata_il": "2027-01-01",
+  "status": "pre-release",
+  "change": "La diretta RTSP tollera brevi arresti della trasmissione TCP e mantiene un solo lettore RTSP alla volta. Poiche il kit installa anche il contenuto della R54, rispetto alla R53 entrano anche le correzioni del portale e della WebUI.",
+  "patch": "RTSP-R55.patch, conservata integralmente in native/patches/RTSP-R55.patch; la R54 e in native/patches/Web-R54.patch",
+  "payload": {
+    "base_sha256": "baebefec6aead323ab7de5ff137c74da4c802d64ba5716098652f523d8bbe0ba",
+    "target_sha256": "77cfdec89291bbc20a52b26b6d72bfc95282b1e59024747cf8dd17c987d42100",
+    "loader_sha256": "40c5e833a5caa1b4243b312080fd92b9e31eb37ea35b57e80c20088a73d12145",
+    "delta_sha256": "fdf882dfa4b7af706c0fb80f154599a0b6d50a90d8523aca570c109ea9881f9b",
+    "delta_bytes": 1449472,
+    "reconstructed_from": "payload R53 + web.delta (R54) + rtsp.delta (R55), con la funzione reconstruct() dei due pacchetti ufficiali",
+    "delta_consumed_exactly": true,
+    "runtime_md5": "f91fbb1966ad311a9fb44bc0a1401e60"
+  },
+  "proved": [
+    "La payload R55 ricostruita coincide con target_sha256 del manifest R55 (77cfdec8…)",
+    "La somma dei blocchi -1 di rtsp.delta coincide con la sua dimensione (1449472 byte)",
+    "L'area riservata payload[0x4b0000:0x4b8000] e tutta 0xff: il controllo che il preparatore esegue prima di scrivere passa",
+    "Prova incrociata con hardware reale: md5(payload[0x4b8000:0x750000]) = f91fbb1966ad311a9fb44bc0a1401e60 coincide con l'md5 letto su /dev/mtd0ro di quattro camera reali gia alla R55 (192.168.4.65 qc5_18ef3c8d19a8, 192.168.4.111 qc5_18ef3c24f06e, 192.168.4.165 qc5_18ef3caf9131, 192.168.4.168 qc5_18ef3c6d5975). La regione runtime e esposta integralmente dal layout nativo (mtd0 offset 0x4f8000, 0x298000 byte), quindi la payload ricostruita coincide byte per byte con cio che gira su quattro unita",
+    "Il caricatore R55 ha stessa lunghezza e primi 64 byte identici al R53; differiscono 68 byte tra 0x2aa4 e 0x2f0f, la stessa regione del pin della payload che cambiava anche fra R52 e R53: nessuna modifica alla politica ENV",
+    "env-template.ko invariato rispetto alla release qualificata (ca84ea48…)",
+    "Un preparer ricostruito qui con Zig 0.15.2 (mipsel-linux-musleabi) contiene il digest R55 alle offset 0xf07 e 0x1334, non contiene i digest R53 ne R54 e non contiene percorsi MTD scrivibili",
+    "Continuita del binario: il preparer del kit e identico byte per byte a quello del kit R53, che ha eseguito due installazioni reali con esito verificato, salvo i 64 byte delle due occorrenze del pin",
+    "Assemblatore del kit validato a ritroso: partendo dal kit R52 e dai materiali R53 riproduce il kit R53 pubblicato con 20 file byte-identici su 24 comuni, inclusi run.sh, qc5-run, manifest.json, PACCHETTO.json e tutti i binari; differiscono solo i testi scritti a mano",
+    "Il kit supera i propri controlli: doppio pin del preparer coincidente (righe 36 e 64 di run.sh), payload = target, taglia 0x750000, md5(run.sh) fissato due volte in qc5-run, CHECKSUMS verificato integralmente prima e dopo l'estrazione dello ZIP"
+  ],
+  "not_proved": [
+    "Nessuna installazione a freddo di questo kit e stata eseguita: le quattro camera in rete sono alla R55 dal percorso delta, quindi la via da zero della R55 non e stata percorsa fisicamente",
+    "Il preparer del kit non e stato eseguito su una camera per questo payload: la continuita byte per byte con il binario collaudato garantisce l'identita del file, non una prova eseguita sulla R55",
+    "Il cancello del repository sulla toolchain resta insoddisfatto: ricostruendo il preparer R52 dalla sorgente del tag r52-sd con Zig 0.15.2 si ottiene c913b5ebccf686de8cddb397e516a617b652236ef0fca267a8fffcc16aedca7b contro lo spedito 851b61ddc6568aa12eea15e0770340a9768a4b6e92a5bf7550cc970bf4fd2127 (79368 byte contro 86224). Il binario qualificato richiede la Zig 0.13.0 pinzata nel repository",
+    "Nessun test host copre il comportamento RTSP introdotto dalla R55",
+    "Parita sorgente non raggiunta: RTSP-R55.patch si applica per un file su due (native-completion-r4/socket-native.h), perche l'altro file (frontend-feature-info.h) richiede la R54 gia applicata, e la R54 stessa non si applica per usr/share/qc5/www/live.html. Il repository non e l'albero dell'area di build",
+    "Il preparatore delta R55 esige sulla scheda la ricevuta della R54: una camera installata a freddo con questo kit non ce l'ha, e il comportamento del prossimo delta su un'unita installata da zero non e stato verificato"
+  ],
+  "regola_pin_del_repository": "Le payload R54 e R55 non vengono scritte in native/installer/release.generated.h ne in native/installer/common/release.generated.h: build_preparer.py le rigenera da --payload, quindi le copie committate restano il registro dell'ultimo kit qualificato dal repository (QC5-R52-SD) e sono pinate dai due SOURCE-MANIFEST. Il digest autoritativo della R55 e questo file.",
+  "artefatto_pubblicato": {
+    "nome": "QC5-R55-completo.zip",
+    "zip_sha256": "d38e2070fd8d13583f9a45ba58f93f1d857ad7206a62c084c8566f6695ad8645",
+    "zip_bytes": 6677873,
+    "contiene": "payload R55 ricostruita, caricatore R55, preparer ricostruito, percorso delta per camere gia alla R54, Web-R54.patch e RTSP-R55.patch",
+    "preparer_sha256": "0b5dbb1141f09e9724991ad59eefba3094f45fe99585f57539535f89a27f0cce",
+    "preparer_bytes": 86224,
+    "avvertenza_varianti": "kit per QC5 standard: non usare sulla .75 ne sulla .190, ne sulle varianti NET75 o con avvio da seconda immagine interna",
+    "avvertenza_preparer": "prepare ricostruito localmente, non il binario qualificato: sostituire con quello dell'area di build prima di installazioni di valore"
+  },
+  "difetti_prevenuti": [
+    {
+      "rischio": "doppio pin del preparer in run.sh (righe 36 e 64), il difetto che costo un avvio su camera vergine il 23 dicembre",
+      "prevenzione": "l'assemblatore riscrive le due righe con lo stesso valore e un controllo finale pretende che coincidano; la prova a ritroso sulla R53 reproduce il run.sh pubblicato byte per byte"
+    },
+    {
+      "rischio": "qc5-run rigenerato prima del run.sh definitivo, con md5 non corrispondente",
+      "prevenzione": "l'md5 di run.sh viene calcolato dopo la scrittura finale e verificato in entrambe le occorrenze di qc5-run"
+    },
+    {
+      "rischio": "verboli della release precedente ereditati dal template e spacciati per attuali",
+      "prevenzione": "VERIFICA-COMPLETO-R53.json rimosso all'assemblaggio e CHECKSUMS ricalcolato dopo i testi finali"
+    },
+    {
+      "rischio": "delta di una release precedente lasciato nel kit (ir.delta della R53)",
+      "prevenzione": "rimosso: il kit contiene solo rtsp.delta, che e quello nominato da aggiorna_qc5.py"
+    }
+  ]
+}

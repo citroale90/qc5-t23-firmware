@@ -1,0 +1,36 @@
+{
+  "release": "QC5-7.3.1-R54",
+  "importata_il": "2027-01-01",
+  "data_di_produzione": "non dichiarata nel pacchetto delta ricevuto",
+  "status": "non pubblicata come release separata: importata insieme alla R55",
+  "change": "Modifica il portale e cinque risorse della WebUI. La pagina mostra la versione, lo stato della luce bianca e la modalita confermata dalla camera. Il pacchetto delta dichiara installazione e WebUI verificate su quattro QC5 standard con microSD abbinata.",
+  "patch": "Web-R54.patch, conservata integralmente in native/patches/Web-R54.patch",
+  "payload": {
+    "base_sha256": "ea041c5d6a84f4325a152b753f3eb6387ed5345141ba4e802401de22113335df",
+    "target_sha256": "baebefec6aead323ab7de5ff137c74da4c802d64ba5716098652f523d8bbe0ba",
+    "loader_sha256": "7fc9f649d474b2d1981e40b7f232d873c9f1b5ee8ca0ed94396c1f5fdb5c8adb",
+    "delta_sha256": "33150025529712c86ff150ed052758c86d70b00611de300b3f76f1c7c1c70a4f",
+    "delta_bytes": 1330688,
+    "reconstructed_from": "payload R53 del kit QC5-R53-completo.zip + web.delta secondo i blocchi del manifest, con la funzione reconstruct() del pacchetto stesso",
+    "delta_consumed_exactly": true,
+    "runtime_md5": "3604de322382b571482fafc949d680a6"
+  },
+  "proved": [
+    "La payload R53 usata come base coincide con base_sha256 del manifest R54",
+    "La somma dei blocchi -1 coincide con la dimensione di web.delta (1330688 byte): nessun byte avanzato",
+    "La payload ricostruita coincide con target_sha256 del manifest R54",
+    "Il digest R54 ricostruito e lo stesso che il pacchetto R55 dichiara come base_sha256, e il suo caricatore (7fc9f649…) e quello che aggiorna_qc5.py della R55 fissa come ricevuta R54: le due release si confermano a vicenda",
+    "Nove dei dieci file toccati da Web-R54.patch si applicano al repository senza fuzz, su percorsi verificati dal contesto"
+  ],
+  "not_proved": [
+    "usr/share/qc5/www/live.html non si applica al repository: ne web/live.html ne native/web/live.html combaciano con il contesto della patch, e la riga aggiunta non risulta gia presente. Il repository pubblico non e l'albero dell'area di build",
+    "Le cinque risorse WebUI della patch sono distribuite nel repository fra web/ e native/web/ (index.html e motion.js corrispondono a native/web, media.js a web, record.js a native/web): la duplicazione esistente non permette di dichiarare quale copia sia autoritativa",
+    "Nessuna camera in rete porta la R54 al momento dell'import (impronta runtime 3604de32…): le quattro unita che erano alla R54 sono gia passate alla R55, quindi la R54 non e stata osservata direttamente qui",
+    "La payload R54 non viene scritta in native/installer/release.generated.h: quel file resta il registro dell'ultimo kit qualificato dal repository"
+  ],
+  "come_verificare": {
+    "catena": "python3 scripts/qc5-ricostruisci.py --base <payload R53> --kit <QC5-R54-SD estratto> --out <native-R54.img>",
+    "impronta_su_camera": "md5sum /dev/mtd0ro deve dare 3604de322382b571482fafc949d680a6",
+    "perche_non_basta_uname": "uname -r vale 7.3.1-qc5-sd-tiny per tutte le release native"
+  }
+}

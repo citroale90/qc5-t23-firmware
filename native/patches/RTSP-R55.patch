@@ -1,0 +1,47 @@
+--- a/frontend-feature-info.h
++++ b/frontend-feature-info.h
+@@ -49,7 +49,7 @@
+  char json[1792];int n=snprintf(json,sizeof json,
+   "{\"ok\":true,\"ip\":\"%s\",\"hack\":\"QC5 native 7.3.1\",\"CAM_ID\":\"%s\",\"CAM_NAME\":\"VeePai QC5\","
+   "\"uptime\":\"%llu s\",\"mem_total_kb\":%llu,\"mem_free_kb\":%llu,\"mem_available_kb\":%llu,"
+-  "\"firmware\":\"R54\",\"adapter\":{\"sd_present\":%s,\"sd_writable\":%s,\"preset_storage\":%s,\"white\":%u,\"daynight_busy\":%u,\"bridge\":%s,\"video\":%s,\"ptz_ready\":%s,\"presets_ready\":%s,\"calibration_supported\":true,\"calibration_required\":%s,\"ptz_busy\":%s,\"ptz_error\":%u,\"ir_auto_ready\":%s,\"daynight_mode\":%u,\"night\":%u,\"daynight_error\":%u,\"wifi\":\"%s\",\"local_setup\":\"%s\"},"
++  "\"firmware\":\"R55\",\"adapter\":{\"sd_present\":%s,\"sd_writable\":%s,\"preset_storage\":%s,\"white\":%u,\"daynight_busy\":%u,\"bridge\":%s,\"video\":%s,\"ptz_ready\":%s,\"presets_ready\":%s,\"calibration_supported\":true,\"calibration_required\":%s,\"ptz_busy\":%s,\"ptz_error\":%u,\"ir_auto_ready\":%s,\"daynight_mode\":%u,\"night\":%u,\"daynight_error\":%u,\"wifi\":\"%s\",\"local_setup\":\"%s\"},"
+   "\"rtsp\":{\"available\":%s,\"url\":\"%s\"},\"rtsp_url\":\"%s\",\"RTSP_URL\":\"%s\",\"intercom\":{\"available\":%s},\"recording\":{\"available\":%s},\"native_encoded_frames\":%llu}",
+   ip,id,(unsigned long long)(measured?system.uptime:0),
+   measured?(unsigned long long)system.totalram*system.mem_unit/1024:0,
+--- a/native-completion-r4/socket-native.h
++++ b/native-completion-r4/socket-native.h
+@@ -35,9 +35,14 @@
+ }
+ static int qrl_emit_failed(struct qrl_server *s,unsigned cause,unsigned error,size_t remaining)
+ {if(s&&!s->emit_fault){s->emit_fault=cause;s->emit_errno=error;s->emit_remaining=remaining>UINT32_MAX?UINT32_MAX:(unsigned)remaining;}return 0;}
++/* R55: one active TCP peer. At most 128 KiB after Linux doubles SO_SNDBUF.
++ * Allow a brief stall within one 25 fps period. No extra frame queue.
++ * All RTP fragments share the same absolute deadline. */
++#define QC5_RTSP_WAIT_US 32000u
++#define QC5_RTSP_SNDBUF 65536
+ static void qrl_begin_budget(struct qrl_server *s)
+ {
+- uint64_t now=qrl_us(CLOCK_MONOTONIC);s->deadline_us=now&&now<=UINT64_MAX-10000?now+10000:0;
++ uint64_t now=qrl_us(CLOCK_MONOTONIC);s->deadline_us=now&&now<=UINT64_MAX-QC5_RTSP_WAIT_US?now+QC5_RTSP_WAIT_US:0;
+  s->last_emit_us=now;s->late_calls=s->late_bytes=0;
+ }
+ static int qrl_emit(void *opaque,const uint8_t *p,size_t n)
+@@ -72,7 +77,7 @@
+   if(got>=0||(errno!=EAGAIN&&errno!=EWOULDBLOCK))return qrl_emit_failed(s,3,got<0?(unsigned)errno:0,n);
+   if(late)return qrl_emit_failed(s,2,0,n);
+   /* Backpressure is temporary, not a disconnect. All fragments/headers
+-   * retain the caller's ONE absolute ten-ms budget. Never renew it here,
++   * retain the caller's ONE absolute 32-ms budget. Never renew it here,
+    * allocate a queue, or leave a partial RTP record in a surviving client. */
+   now=qrl_us(CLOCK_MONOTONIC);if(!now||now<s->last_emit_us)return qrl_emit_failed(s,2,0,n);s->last_emit_us=now;if(now>=s->deadline_us)continue;
+   struct pollfd ready={.fd=s->peer,.events=POLLOUT};
+@@ -100,7 +105,7 @@
+  int fd=accept4(s->listener,NULL,NULL,SOCK_NONBLOCK|SOCK_CLOEXEC);if(fd<0)return errno==EAGAIN||errno==EINTR;
+  if(s->peer>=0){static const char busy[]="RTSP/1.0 503 Service Unavailable\r\nCSeq: 0\r\nContent-Length: 0\r\n\r\n";
+   (void)send(fd,busy,sizeof busy-1,MSG_NOSIGNAL|MSG_DONTWAIT);close(fd);return 1;}
+- int send_capacity=16384,receive_capacity=4096,nodelay=1;
++ int send_capacity=QC5_RTSP_SNDBUF,receive_capacity=4096,nodelay=1;
+  if(setsockopt(fd,SOL_SOCKET,SO_SNDBUF,&send_capacity,sizeof send_capacity)||
+     setsockopt(fd,SOL_SOCKET,SO_RCVBUF,&receive_capacity,sizeof receive_capacity)||
+     setsockopt(fd,IPPROTO_TCP,TCP_NODELAY,&nodelay,sizeof nodelay)){close(fd);return 1;}
