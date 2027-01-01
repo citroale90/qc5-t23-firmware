@@ -1,0 +1,400 @@
+--- a/frontend-features.c
++++ b/frontend-features.c
+@@ -58,6 +58,8 @@
+ static int qfh_ptz_ready(void){return qfh_motor_open();}
+ static int qfh_ptz_calibrated(void){return qfh_motor_fd>=0&&qph_motor.homed;}
+ static int qfh_ptz_busy(void){return qdf_busy()||(qfh_motor_fd>=0&&(qph_busy()||qph_motor.hw.busy));}
++static int qfi_card_present(void){return qc5_sd_mounted(sdroot,0);}
++static int qfi_card_writable(void){return qc5_sd_mounted(sdroot,1);}
+ static unsigned qfh_ptz_error(void){return qfh_motor_fd>=0?qph_motor.error:0;}
+ 
+ static void portal_signal(int sig){(void)sig;portal_quit=1;}
+--- a/frontend-feature-info.h
++++ b/frontend-feature-info.h
+@@ -7,6 +7,11 @@
+ #include <sys/sysinfo.h>
+ #include "wifi-status.h"
+ static int qfh_feature_ready(void);
++static int qfi_card_present(void);
++static int qfi_card_writable(void);
++static int qph_storage_ready(void);
++static unsigned qfi_white(void);
++static unsigned qdf_busy(void);
+ static int qfh_ptz_ready(void);
+ static int qfh_ptz_calibrated(void);
+ static int qfh_ptz_busy(void);
+@@ -41,15 +46,16 @@
+  int ptz=qfh_ptz_ready();int calibrated=ptz&&qfh_ptz_calibrated();int busy=ptz&&qfh_ptz_busy();
+  char rtsp_state[32],rtsp_url[96]="";int rtsp_ready=ready&&qnf_read(directory,"rtsp-state",rtsp_state,sizeof rtsp_state)>0&&!strcmp(rtsp_state,"QRT73_READY\n");
+  if(rtsp_ready)snprintf(rtsp_url,sizeof rtsp_url,"rtsp://%s:8554/live",ip);
+- char json[1536];int n=snprintf(json,sizeof json,
++ char json[1792];int n=snprintf(json,sizeof json,
+   "{\"ok\":true,\"ip\":\"%s\",\"hack\":\"QC5 native 7.3.1\",\"CAM_ID\":\"%s\",\"CAM_NAME\":\"VeePai QC5\","
+   "\"uptime\":\"%llu s\",\"mem_total_kb\":%llu,\"mem_free_kb\":%llu,\"mem_available_kb\":%llu,"
+-  "\"adapter\":{\"bridge\":%s,\"video\":%s,\"ptz_ready\":%s,\"presets_ready\":%s,\"calibration_supported\":true,\"calibration_required\":%s,\"ptz_busy\":%s,\"ptz_error\":%u,\"ir_auto_ready\":%s,\"daynight_mode\":%u,\"night\":%u,\"daynight_error\":%u,\"wifi\":\"%s\",\"local_setup\":\"%s\"},"
++  "\"firmware\":\"R54\",\"adapter\":{\"sd_present\":%s,\"sd_writable\":%s,\"preset_storage\":%s,\"white\":%u,\"daynight_busy\":%u,\"bridge\":%s,\"video\":%s,\"ptz_ready\":%s,\"presets_ready\":%s,\"calibration_supported\":true,\"calibration_required\":%s,\"ptz_busy\":%s,\"ptz_error\":%u,\"ir_auto_ready\":%s,\"daynight_mode\":%u,\"night\":%u,\"daynight_error\":%u,\"wifi\":\"%s\",\"local_setup\":\"%s\"},"
+   "\"rtsp\":{\"available\":%s,\"url\":\"%s\"},\"rtsp_url\":\"%s\",\"RTSP_URL\":\"%s\",\"intercom\":{\"available\":%s},\"recording\":{\"available\":%s},\"native_encoded_frames\":%llu}",
+   ip,id,(unsigned long long)(measured?system.uptime:0),
+   measured?(unsigned long long)system.totalram*system.mem_unit/1024:0,
+   measured?(unsigned long long)system.freeram*system.mem_unit/1024:0,
+   qfi_available(measured?(unsigned long long)system.totalram*system.mem_unit/1024:0,measured?(unsigned long long)system.freeram*system.mem_unit/1024:0),
++  qfi_card_present()?"true":"false",qfi_card_writable()?"true":"false",qph_storage_ready()?"true":"false",qfi_white(),qdf_busy(),
+   ready?"true":"false",ready?"true":"false",ptz?"true":"false",calibrated?"true":"false",ptz&&!calibrated?"true":"false",busy?"true":"false",qfh_ptz_error(),qdf_ready()?"true":"false",qdf_mode(),qdf_night(),qdf_error(),network.wifi,network.setup,
+   rtsp_ready?"true":"false",rtsp_url,rtsp_url,rtsp_url,ready&&(media.flags&QMI_TALK)?"true":"false",qfh_feature_ready()?"true":"false",(unsigned long long)(ready?media.frames:0));
+  if(n<=0||(size_t)n>=sizeof json){http_reply(fd,503,"application/json","{\"ok\":false}",12);return;}
+--- a/native-continuous/daynight-frontend.h
++++ b/native-continuous/daynight-frontend.h
+@@ -78,6 +78,8 @@
+ {
+  if(qdf_busy()){uint64_t now=(uint64_t)now_ms()*1000;if(now&&now<=UINT64_MAX-60000000)(void)qnd_fail(&qdf_state,9,now);}
+ }
++static unsigned qfi_white(void){return qdf_state.applied_white;}
++static unsigned qdf_before_white=QND_AUTO;
+ static unsigned qdf_mode(void){return qdf_state.mode;}
+ static unsigned qdf_night(void){return qdf_state.night;}
+ static unsigned qdf_error(void){return qdf_state.error;}
+@@ -96,7 +98,12 @@
+  if(!strcmp(name,"wlof"))(void)set_light(0);
+  if(!strcmp(name,"ircutday"))(void)qdf_ir(0);
+  unsigned mode=!strcmp(name,"irauto")?QND_AUTO:!strcmp(name,"ircutnig")?QND_NIGHT:QND_DAY;
+- int ok=qnd_request(&qdf_state,mode,!strcmp(name,"wlon"));
++ /* White is a temporary overlay. Repeated ON must not forget the original
++  * mode, and OFF alone must not disable automatic control. */
++ int white=!strcmp(name,"wlon");
++ if(white&&!qdf_state.white)qdf_before_white=qdf_state.mode;
++ if(!strcmp(name,"wlof"))mode=qdf_state.white?qdf_before_white:qdf_state.mode;
++ int ok=qnd_request(&qdf_state,mode,white);
+  const char *body=ok?"{\"ok\":true,\"result\":\"Modalità richiesta; immagine, filtro e luce vengono confermati in sequenza\"}":"{\"ok\":false,\"result\":\"Modalità non valida\"}";
+  http_reply(fd,ok?200:503,"application/json",body,strlen(body));qdf_due=0;return 1;
+ }
+--- a/native-features/admin.h
++++ b/native-features/admin.h
+@@ -94,7 +94,9 @@
+ }
+ static void ag_recorder_request(int fd,const char *path,struct ag_form *form,struct ag_profile *a){
+  struct ag_form f=*form;struct qfs_status s;struct stat st;unsigned rev,bytes;
+- if(!ag_load(a)||!qfh_exchange(QFS_STATUS,0,&s)){
++ if(!qfi_card_writable()){ag_answer(fd,409,"card");return;}
++ if(!ag_load(a)){ag_answer(fd,409,"profile");return;}
++ if(!qfh_exchange(QFS_STATUS,0,&s)){
+   ag_answer(fd,503,"busy");return;
+  }
+  if(!strcmp(path,"/api/rec/settings")){ag_settings(fd,a);return;}
+--- a/native-services/settings-http.h
++++ b/native-services/settings-http.h
+@@ -31,10 +31,9 @@
+ static int qnc_command(int fd,const char *name)
+ {
+  unsigned mode;if(!strcmp(name,"irauto"))mode=2;else if(!strcmp(name,"ircutday"))mode=0;else if(!strcmp(name,"ircutnig"))mode=1;else return 0;
+- /* R53: no removable medium is needed to control the optical filter.
+-  * Forget any prior card state so a newly mounted card is applied again.
+-  * For a mounted card keep save-before-ack, including error reporting. */
+- if(!qc5_sd_mounted(sdroot,0)){qnc_have=0;return qdf_command(fd,name);}
++ /* R54. Without writable storage, optics still work in RAM.
++  * Keep the driver policy intact. A newly writable card is read again. */
++ if(!qfi_card_writable()){qnc_have=0;return qdf_command(fd,name);}
+  if(qnc_save(3,mode))qdf_command(fd,name);else{const char *e="{\"ok\":false,\"result\":\"Configurazione SD non salvata\"}";http_reply(fd,503,"application/json",e,strlen(e));}return 1;
+ }
+ static void qnc_handle(int fd,const char *method,const char *path,const char *headers,char *body,size_t available,long long deadline)
+--- a/usr/share/qc5/www/index.html
++++ b/usr/share/qc5/www/index.html
+@@ -101,7 +101,7 @@
+ .motion-info .val{color:var(--accent)}
+ .motion-info .alert{color:var(--red)}
+ a.btn{text-decoration:none}.rec-item{flex-wrap:wrap}.rec-item .rec-info{min-width:150px;overflow-wrap:anywhere}.rec-item a.btn{display:inline-flex;width:auto}.card-body{transition:padding .2s}.card.open .card-body{max-height:none}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+-</style>
++#card-ir button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}#pause-live{margin-top:7px}</style>
+ <style>
+ #rec-dialog{margin:auto;padding:20px;max-width:min(94vw,480px);width:100%;max-height:92dvh;border:1px solid var(--border);border-radius:14px;color:var(--text);background:var(--bg-card);box-shadow:0 12px 60px #0006}
+ #rec-dialog::backdrop{background:#050a14aa}
+@@ -193,6 +193,7 @@
+     <iframe class="live-frame" id="live-frame" title="Video e audio locali" src="about:blank" frameborder="0" allow="autoplay; fullscreen" allowfullscreen></iframe>
+     <div style="font-size:.75rem;color:var(--text-dim)">Audio e volume sono nel lettore. Tieni premuto Parla per usare l’altoparlante della camera.</div>
+     <div class="live-actions">
++      <button class="btn" id="pause-live" type="button" onclick="toggle54()">Sospendi diretta</button>
+       <button class="btn" id="reconnect-button" onclick="videoReload()" aria-describedby="video-status">↻ Riconnetti video</button>
+       <button class="btn" id="talk-button" type="button" disabled aria-pressed="false" aria-describedby="talk-status" style="touch-action:none;user-select:none">🎙 Tieni premuto per parlare</button>
+       <div class="live-action-help"><span id="video-status" role="status">Connessione al video…</span></div>
+@@ -300,7 +301,7 @@
+     <button class="btn" id="motion-btn" onclick="motionToggle()" disabled>Attiva registrazione su movimento</button>
+     <p id="motion-status" role="status" style="font-size:.78rem;color:var(--text-dim);line-height:1.6;margin:8px 0 16px">Lettura del rilevatore locale…</p>
+     <div class="sec-label" id="rec-source">File registrati</div>
+-    <button class="btn" onclick="recLoadList()">&#128260; Aggiorna lista</button>
++    <button class="btn" id="list-refresh" onclick="recLoadList()">&#128260; Aggiorna lista</button>
+     <div id="rec-player" style="display:none;margin:12px 0">
+       <p id="rec-player-status" role="status" style="font-size:.78rem;margin-bottom:8px;color:var(--text-dim)"></p>
+       <video id="rec-video" controls playsinline style="width:100%;max-height:300px;background:#000;border-radius:6px"></video>
+@@ -346,7 +347,7 @@
+       <button class="btn" onclick="cmd('ircutnig')">&#127769; Night</button>
+     </div>
+     <button class="btn" onclick="cmd('irauto')">Giorno/notte automatico</button>
+-    <p class="status-text" id="daynight-status"></p>
++    <p class="status-text" id="daynight-status" role="status"></p><p class="status-text" id="ir-memory"></p>
+   </div>
+ </div>
+ 
+@@ -397,7 +398,7 @@
+   <div class="card-body">
+     <div class="info-grid" id="sys-grid">
+       <span>IP</span><span>0.0.0.0</span>
+-      <span>Hack</span><span>SD CARD / T23</span>
++      <span>Firmware</span><span>SD CARD / T23</span>
+       <span>Uptime</span><span>—</span>
+       <span>Data</span><span>—</span>
+     </div>
+@@ -568,13 +569,67 @@
+  el.textContent=(ok===true?'✓ ':ok===false?'✗ ':'⏳ ')+label+': '+message;
+  el.style.color=ok===false?'var(--red)':ok===true?'var(--accent)':'var(--text-dim)';
+ }
++/* R54. Read the actual transition instead of relying on the next 30s refresh. */
++var opticsEpoch=0,opticsPending=false,cardIssue='',storageKnown=false;
++function tr54(it,en){return document.documentElement.lang==='en'?en:it}
++function opticsLabel(d){
++ var label=document.getElementById('daynight-status');
++ var names=[tr54('Giorno','Day'),tr54('Notte','Night'),tr54('Automatico','Automatic')];
++ if(d.error){label.textContent=tr54('Controlla il filtro IR','Check the IR filter');return}
++ if(d.busy||d.probe){label.textContent=tr54('Cambio modalità in corso…','Switching mode…');return}
++ if(!d.available){label.textContent=tr54('Stato in attesa di conferma','Waiting for confirmation');return}
++ var applied=d.night?tr54('Notte con IR','Night with IR'):tr54('Giorno','Day');
++ label.textContent=(d.mode===2?names[2]+' · ':'')+applied+(d.white?tr54(' · luce bianca accesa',' · white light on'):'');
++ ['ircutday','ircutnig','irauto','wlon'].forEach(function(key,i){
++   var el=document.querySelector('#card-ir button[onclick*="'+key+'"]');
++   if(el)el.setAttribute('aria-pressed',String(i===3?!!d.white:!d.white&&d.mode===i));
++ });
++}
++function opticsConfirm(cmd,epoch){
++ var deadline=Date.now()+14000,good=0;
++ function again(){
++   if(epoch!==opticsEpoch)return;
++   if(Date.now()>deadline){opticsPending=false;document.getElementById('daynight-status').textContent=tr54('Stato non confermato. Aggiorna il sistema.','Unconfirmed state. Refresh system.');return}
++   var req=new XMLHttpRequest();
++   req.open('GET','cgi-bin/webui?command=daynightstatus',true);req.timeout=2200;
++   req.onloadend=function(){
++     if(epoch!==opticsEpoch)return;
++     var s=null;try{s=JSON.parse(req.responseText)}catch(e){}
++     if(s&&s.ok){
++       var match=cmd==='ircutday'?s.mode===0&&!s.night&&!s.white:cmd==='ircutnig'?s.mode===1&&s.night&&!s.white:cmd==='irauto'?s.mode===2&&!s.white:cmd==='wlon'?!!s.white:!s.white;
++       good=match&&s.available&&!s.busy&&!s.probe?good+1:0;
++       if(s.error||good>=2){opticsPending=false;opticsLabel(s);return}
++     }
++     setTimeout(again,430);
++   };
++   req.send();
++ }
++ setTimeout(again,350);
++}
++function storage54(a){
++ if(typeof a.sd_present!=='boolean')return;
++ storageKnown=true;
++ cardIssue=!a.sd_present?tr54('microSD assente','microSD missing'):!a.sd_writable?tr54('microSD in sola lettura','Read-only microSD'):!a.preset_storage?tr54('microSD non pronta','microSD not ready'):'';
++ document.getElementById('ir-memory').textContent=!a.sd_writable?cardIssue+tr54(' · scelta valida fino al riavvio',' · choice lasts until restart'):'';
++ var wifi=document.querySelector('button[onclick*="wifi_apply"]');if(wifi)wifi.disabled=!a.sd_present;
++ var controls=['rec-btn','ra-open','motion-btn','list-refresh'];
++ for(var k of controls){var el=document.getElementById(k);if(el){if(cardIssue)el.disabled=true;else if(!recBusy)el.disabled=false;}}
++ if(cardIssue){
++  var msg=cardIssue+tr54(' · per registrare anche su NAS serve una scheda scrivibile.',' · a writable card is required even for NAS recording.');
++  document.getElementById('record-status').textContent=msg;
++  document.getElementById('rec-message').textContent=cardIssue;
++  document.getElementById('motion-status').textContent=cardIssue;
++  if(!recBatch){recListSerial++;recListing=false;recLoaded.clear();recPicked.clear();recToken='';recRevision=null;recSource='';recDeferred=true;document.getElementById('rec-list').replaceChildren();document.getElementById('rec-older').hidden=true;recBulkUpdate();}
++ }
++}
+ function cmd(c,extra,done){
+   if(commandPending&&c!=='ptzstop'){toast(qc5Text("Attendi il completamento del comando in corso"));return;}
+   if(((c.indexOf('ptz')===0&&c!=='ptzstop')||c==='preset_save'||c==='preset_go')&&!motorAvailable){toast(qc5Text("PTZ non disponibile: controllo motori in corso"),'err');return;}
+   commandPending++;
+   var requestId=++lastCommandId,label=commandNames[c]||c;
+   commandStatus(requestId,label,qc5Text("in corso"),null);
+-  if(['wlon','wlof','ircutday','ircutnig','irauto'].indexOf(c)>=0){var frame=document.getElementById('live-frame');if(frame.contentWindow)frame.contentWindow.postMessage({qc5VideoPauseMs:4000},location.origin);}
++  var light=['wlon','wlof','ircutday','ircutnig','irauto'].indexOf(c)>=0,epoch=light?++opticsEpoch:0,watch=false;
++  if(light){opticsPending=true;document.getElementById('daynight-status').textContent=tr54('Cambio modalità in corso…','Switching mode…')}
+   var url='cgi-bin/webui?command='+encodeURIComponent(c);
+   if(extra)url+='&'+extra;
+   toast('\u23F3 '+c+'\u2026','wait',8000);
+@@ -587,7 +642,7 @@
+       if(d.ok===true||d.ok==='true'){
+         commandStatus(requestId,label,qc5Text(d.result)||qc5Text("Completato"),true);
+         toast('\u2713 '+(qc5Text(d.result)||c),'ok');
+-        if(done)done(d);if(c==='wifi_apply')refreshSys(true);if(c.indexOf('ptz')===0||c==='preset_go')setTimeout(function(){refreshSys(true)},250);
++        if(light){watch=true;opticsConfirm(c,epoch)}if(done)done(d);if(c==='wifi_apply')refreshSys(true);if(c.indexOf('ptz')===0||c==='preset_go')setTimeout(function(){refreshSys(true)},250);
+       }else{
+         commandStatus(requestId,label,qc5Text(d.result)||qc5Text("Errore"),false);
+         toast('\u2717 '+(qc5Text(d.result)||qc5Text("errore")),'err');
+@@ -598,7 +653,7 @@
+     }
+   };
+   xhr.onerror=function(){commandStatus(requestId,label,qc5Text("Rete non raggiungibile"),false);toast(qc5Text("✗ Rete non raggiungibile"),'err')};
+-  xhr.onloadend=function(){commandPending=Math.max(0,commandPending-1)};
++  xhr.onloadend=function(){if(light&&!watch&&epoch===opticsEpoch){opticsPending=false;refreshSys(true)}commandPending=Math.max(0,commandPending-1)};
+   xhr.ontimeout=function(){commandStatus(requestId,label,qc5Text("La camera non risponde: riprova"),false);toast(qc5Text("✗ La camera non risponde: riprova"),'err')};
+   xhr.send();
+ }
+@@ -657,7 +712,7 @@
+       if(d.ok){ applyCameraInfo(d); }
+       if(g&&d.ok){
+         var h='<span>IP</span><span>'+esc((d.ip||'?'))+'</span>';
+-        h+='<span>Hack</span><span>'+esc((d.hack||'?'))+'</span>';
++        h+='<span>Firmware</span><span>'+esc((d.firmware||'?')+' · '+(d.hack||'?'))+'</span>';
+         h+='<span>Uptime</span><span>'+esc((d.uptime||'?'))+'</span>';
+         h+=qc5Text("<span>Data</span><span>")+esc((d.date||new Date().toLocaleString(qc5Locale.language)))+'</span>';
+         if(d.mem_total_kb){
+@@ -789,6 +844,31 @@
+  liveTalkReady=!!ready;
+  if(globalThis.qc5TalkController)globalThis.qc5TalkController.update(intercomAvailable&&liveTalkReady&&!recordPlaybackActive);
+ };
++var videoManual=false,videoHidden=false,hideGrace;
++function pause54(){
++ var frame=document.getElementById('live-frame');
++ if(globalThis.qc5TalkController){globalThis.qc5TalkController.stop();globalThis.qc5TalkController.update(false);}
++ liveTalkReady=false;
++ frame.removeAttribute('srcdoc');frame.src='about:blank';
++ document.getElementById('video-status').textContent=tr54('Diretta sospesa. I comandi restano disponibili.','Live paused. Controls remain available.');
++}
++function toggle54(){
++ videoManual=!videoManual;
++ var btn=document.getElementById('pause-live');
++ btn.textContent=videoManual?tr54('Riprendi diretta','Resume live'):tr54('Sospendi diretta','Pause live');
++ if(recordPlaybackActive)return;
++ if(videoManual)pause54();else videoResumeAfterRecording();
++}
++document.addEventListener('visibilitychange',function(){
++ clearTimeout(hideGrace);
++ if(document.hidden){
++  hideGrace=setTimeout(function(){if(document.hidden&&!videoManual&&!recordPlaybackActive){videoHidden=true;pause54()}},30000);
++ }else{
++  var resume=videoHidden;videoHidden=false;
++  if(resume&&!videoManual&&!recordPlaybackActive)videoResumeAfterRecording();
++  refreshSys(true);
++ }
++});
+ function videoPauseForRecording(){
+  recordPlaybackActive=true;
+  if(globalThis.qc5TalkController){globalThis.qc5TalkController.stop();globalThis.qc5TalkController.update(false);}
+@@ -797,12 +877,13 @@
+ }
+ function videoResumeAfterRecording(){
+  recordPlaybackActive=false;
++ if(videoManual||videoHidden){pause54();return}
+  var frame=document.getElementById('live-frame');if(livePlayerUrl)frame.src=livePlayerUrl;
+  if(globalThis.qc5TalkController)globalThis.qc5TalkController.update(intercomAvailable&&liveTalkReady);
+  document.getElementById('video-status').textContent=qc5Text("Ricollegamento video…");
+ }
+ function videoReload(){
+- if(recordPlaybackActive){recPlayerClose();return;}
++ if(recordPlaybackActive){recPlayerClose();return;}if(videoManual){toggle54();return}
+  var frame=document.getElementById('live-frame');
+  if(frame.src&&frame.src!=='about:blank'){frame.src=frame.src;videoLastReload=Date.now();document.getElementById('video-status').textContent=qc5Text("Ricollegamento video…");}
+ }
+@@ -829,24 +910,32 @@
+     if(ptzBusy)setTimeout(function(){refreshSys(true)},1000);
+   }
+   if(d.adapter&&typeof d.adapter.daynight_mode==='number'){
+-    var dn=document.getElementById('daynight-status');dn.textContent=qc5Text(d.adapter.daynight_error?'Controllo giorno/notte da verificare':d.adapter.ir_auto_ready?(d.adapter.night?'Notte / IR attivati':'Giorno / IR disattivati'):'Controllo giorno/notte in avvio');
++    var a=d.adapter;
++    if(!opticsPending)opticsLabel({mode:a.daynight_mode,night:a.night,white:a.white,available:a.ir_auto_ready,error:a.daynight_error,busy:a.daynight_busy});
++    storage54(a);
++    if(cardIssue){
++     document.querySelectorAll('#preset-name,#card-ptz .preset-bar > button:not(#ptz-calibrate)').forEach(function(b){b.disabled=true;});
++     document.getElementById('ptz-native-status').textContent+=' · '+tr54('Salvataggio preset non disponibile','Saving presets unavailable')+' ('+cardIssue+')';
++    }
+   }
+   var names={wifi_connesso:qc5Text("Wi-Fi connesso"),hotspot_attivo:qc5Text("Hotspot di configurazione attivo"),connessione_in_corso:qc5Text("Connessione Wi-Fi in corso"),wifi_disconnesso:qc5Text("Wi-Fi disconnesso"),config_originale:qc5Text("Configurazione Wi-Fi originale"),credenziali_applicate:qc5Text("Credenziali SD applicate al Wi-Fi"),credenziali_corrispondenti:qc5Text("Credenziali SD corrispondenti alla rete memorizzata"),config_non_valida:qc5Text("Controlla SSID e PWD nel file config.txt"),driver_in_avvio:qc5Text("Wi-Fi in avvio"),config_sd_letta:qc5Text("Configurazione SD letta")};
+   var w=d.adapter&&d.adapter.wifi;
+   var setup={configurazione_in_uso:qc5Text("Configurazione in uso"),salvataggio_da_verificare:qc5Text("Credenziali da salvare"),connessione_non_riuscita:qc5Text("Connessione Wi-Fi non riuscita"),richiesta_non_accettata:qc5Text("Configurazione non accettata"),attesa_wifi:qc5Text("In attesa della connessione Wi-Fi"),completata_locale:qc5Text("Configurazione iniziale locale completata"),configurazione_preservata:qc5Text("Configurazione esistente conservata"),esito_da_verificare:qc5Text("Completamento locale da verificare"),configurazione_non_leggibile:qc5Text("Completamento locale da verificare")};
+   document.getElementById('wifi-status').textContent=(names[w]||qc5Text("Stato Wi-Fi da verificare"))+(setup[d.adapter&&d.adapter.local_setup]?' · '+setup[d.adapter.local_setup]:'');
+   var frame=document.getElementById('live-frame');
+-  if(ready&&d.adapter.video){livePlayerUrl=qc5Locale.url('/live.html');if(!recordPlaybackActive&&frame.src!==livePlayerUrl){frame.removeAttribute('srcdoc');frame.src=livePlayerUrl;}}
++  if(ready&&d.adapter.video){livePlayerUrl=qc5Locale.url('/live.html');if(!videoManual&&!videoHidden&&!recordPlaybackActive&&frame.src!==livePlayerUrl){frame.removeAttribute('srcdoc');frame.src=livePlayerUrl;}}
+   var links=document.getElementById('rtsp-links');links.replaceChildren();
+   if(/^rtsp:\/\//.test(d.RTSP_URL||'')){var li=document.createElement('li'),a=document.createElement('a');a.href=d.RTSP_URL;a.textContent=d.RTSP_URL;li.appendChild(a);links.appendChild(li);}
+   else{var li=document.createElement('li');li.textContent=qc5Text("Video locale disponibile nel lettore. Il flusso RTSP non è ancora attivo.");links.appendChild(li);}
+   if(!initializedCamera&&nativeRecording){initializedCamera=true;recCheckStatus();}
+   loadRecordingPanel();
+ }
++if(document.documentElement.lang==='en')document.getElementById('pause-live').textContent='Pause live';
++ else ['Luce bianca accesa','Spegni luce bianca','Giorno','Notte con IR'].forEach(function(t,i){document.querySelectorAll('#card-ir button')[i].textContent=t});
+ document.getElementById('live-frame').srcdoc=qc5Text("<body style=\"background:#0c0e13;color:#6b7280;font:14px sans-serif;display:grid;place-items:center;height:90vh;margin:0\">Video locale non configurato</body>");
+ refreshSys();
+ setInterval(function(){if(!document.hidden)refreshSys(true)},30000);
+-setInterval(function(){if(nativeRecording&&!document.hidden&&!recBusy)recCheckStatus()},10000);
++setInterval(function(){if(nativeRecording&&!document.hidden&&!recBusy&&!cardIssue)recCheckStatus()},10000);
+ setInterval(function(){if(nativeRecording&&!document.hidden&&document.getElementById('card-rec').classList.contains('open'))motionCheckStatus()},30000);
+ 
+ /* -- Hostname: the network owner persists it, never the HTTP process. -- */
+--- a/usr/share/qc5/www/live.html
++++ b/usr/share/qc5/www/live.html
+@@ -90,7 +90,7 @@
+ })({"en":{"name":"English","strings":{"Lingua":"Language","Automatico":"Automatic","Cambia tema":"Toggle theme","Connessione alla camera…":"Connecting to the camera…","Pronto per i comandi locali":"Ready for local controls","Video e audio locali":"Local video and audio","Audio e volume sono nel lettore. Tieni premuto Parla per usare l’altoparlante della camera.":"Use the player to control audio and volume. Hold Talk to use the camera speaker.","↻ Riconnetti video":"↻ Reconnect video","🎙 Tieni premuto per parlare":"🎙 Hold to talk","Connessione al video…":"Connecting to live video…","Interfono in attesa della camera":"Intercom waiting for the camera","Riduci eco e rumore":"Reduce echo and noise","Su-Sinistra":"Up-left","Su-Destra":"Up-right","Su-sinistra":"Up-left","Su-destra":"Up-right","Su":"Up","Giù":"Down","Giu":"Down","Giu-Sinistra":"Down-left","Giu-Destra":"Down-right","Giù-sinistra":"Down-left","Giù-destra":"Down-right","Sinistra":"Left","Destra":"Right","Ferma movimento":"Stop movement","nome preset...":"Preset name…","💾 Salva":"💾 Save","🔴 Registrazioni":"🔴 Recordings","Lettura del registratore…":"Checking the recorder…","La registrazione avviene nella camera. La destinazione si imposta nel file":"The camera records locally. Set the destination in","■ Ferma registrazione in corso":"■ Stop current recording","Rilevamento del movimento":"Motion detection","Attiva registrazione su movimento":"Enable motion recording","Disattiva registrazione su movimento":"Disable motion recording","Lettura del rilevatore locale…":"Checking the local motion detector…","File Registrati":"Recorded files","🔄 Aggiorna lista":"🔄 Refresh list","✕ Chiudi":"✕ Close","Giorno/notte automatico":"Automatic day/night mode","Nome rete e password si impostano nel file":"Set the network name and password in","sulla SD, nei campi":"on the SD card, using","e":"and",". Dopo aver salvato il file, premi «Applica configurazione SD». SSID vuoto mantiene la rete già memorizzata. La password non viene mostrata nella pagina.":". Save the file and select “Apply SD configuration”. Leave SSID empty to keep the saved network. The page keeps the password hidden.","Configura Wi-Fi dalla pagina web":"Set up Wi-Fi in your browser","Applica configurazione SD":"Apply SD configuration","Video locale disponibile nel lettore. Il flusso RTSP non è ancora attivo.":"Local video is available in the player. The RTSP stream is not active yet.","Video e comandi locali: PTZ, luce bianca, IR Giorno/Notte e Automatico. Salva il pacchetto nella cartella":"Local video and controls for PTZ, white light, and day/night IR modes. Save the package in the","di Home Assistant. Abilita il caricamento dei pacchetti come indicato qui sotto, controlla la configurazione e riavvia Home Assistant.":"folder of Home Assistant. Enable packages as shown below, check the configuration, and restart Home Assistant.","Quando l’azione indicata nel pacchetto compare negli Strumenti per sviluppatori, incolla lo YAML della scheda in una scheda Manuale della dashboard.":"Once the action named in the package appears in Developer tools, paste the card YAML into a Manual dashboard card.","Video per Generic Camera (TCP):":"Video for Generic Camera (TCP):","In attesa della camera…":"Waiting for the camera…","In attesa della camera":"Waiting for the camera","I pulsanti diventano entità di Home Assistant, utilizzabili anche nelle automazioni. Gli IR seguono la modalità Giorno/Notte.":"The buttons become Home Assistant entities you can use in automations. IR follows the day/night mode.","Copia pacchetto YAML":"Copy package YAML","Scarica pacchetto YAML":"Download package YAML","YAML scheda dashboard":"Dashboard card YAML","Copia scheda YAML":"Copy card YAML","Scarica scheda YAML":"Download card YAML","Luce ON":"Light on","Luce OFF":"Light off","ℹ️ Sistema":"ℹ️ System","Data":"Date","🔄 Aggiorna":"🔄 Refresh","· UI V4 di Alexandre / Jalecom · adattamento VeePai QC5":"· UI V4 by Alexandre / Jalecom · VeePai QC5 adaptation","Salva preset":"Save preset","Richiama preset":"Recall preset","Elimina preset":"Delete preset","Luce accesa":"Light on","Luce spenta":"Light off","Giorno":"Day","Notte":"Night","Configurazione Wi-Fi":"Wi-Fi configuration","Attendi il completamento del comando in corso":"Wait for the current command to finish","PTZ non disponibile: controllo motori in corso":"PTZ unavailable while the camera checks the motors","in corso":"in progress","Completato":"Completed","Errore":"Error","errore":"error","Risposta non valida":"Invalid response","✗ Risposta non valida":"✗ Invalid response","Rete non raggiungibile":"Network unreachable","✗ Rete non raggiungibile":"✗ Network unreachable","La camera non risponde: riprova":"The camera did not respond. Try again.","✗ La camera non risponde: riprova":"✗ The camera did not respond. Try again.","Inserisci un nome":"Enter a name","Eliminare preset \"":"Delete preset \"","\u003cspan style=\"font-size:.78rem;color:var(--text-dim)\">Nessun preset\u003c/span>":"\u003cspan style=\"font-size:.78rem;color:var(--text-dim)\">No presets\u003c/span>","Sysinfo non disponibile":"System information unavailable","\u003cspan>Data\u003c/span>\u003cspan>":"\u003cspan>Date\u003c/span>\u003cspan>","✓ Info aggiornate":"✓ System information updated","✗ Errore sysinfo":"✗ Could not load system information","Camera non raggiungibile":"Camera unreachable","# Attendo il riconoscimento della camera.":"# Waiting for camera identification.","Su sinistra":"Up-left","Su destra":"Up-right","Giù sinistra":"Down-left","Giù destra":"Down-right","Luce bianca accendi":"Turn on white light","Luce bianca spegni":"Turn off white light","Giorno / IR disattivati":"Day / IR off","Notte / IR attivati":"Night / IR on","Giorno e notte automatici":"Automatic day/night mode","RTSP non ancora disponibile":"RTSP unavailable","indirizzo RTSP indicato dalla camera":"RTSP address shown by the camera"," - comando locale":" - local command","✓ YAML copiato":"✓ YAML copied","Seleziona e copia il testo YAML qui sopra":"Select and copy the YAML above","Video dal vivo sospeso durante la riproduzione":"Live video paused during playback","Ricollegamento video…":"Reconnecting video…","Camera collegata in rete locale":"Camera connected on the local network","Connessione alla camera in corso":"Connecting to the camera","Configurazione Wi-Fi originale":"Original Wi-Fi settings","Credenziali SD applicate al Wi-Fi":"Wi-Fi credentials applied from the SD card","Credenziali SD corrispondenti alla rete memorizzata":"SD credentials match the saved network","Controlla SSID e PWD nel file config.txt":"Check SSID and PWD in config.txt","Wi-Fi in avvio":"Starting Wi-Fi","Configurazione SD letta":"SD configuration loaded","In attesa della connessione Wi-Fi":"Waiting for Wi-Fi connection","Configurazione iniziale locale completata":"Local setup complete","Configurazione esistente conservata":"Existing configuration kept","Completamento locale da verificare":"Check local setup status","Stato Wi-Fi da verificare":"Check Wi-Fi status","\u003cbody style=\"background:#0c0e13;color:#6b7280;font:14px sans-serif;display:grid;place-items:center;height:90vh;margin:0\">Video locale non configurato\u003c/body>":"\u003cbody style=\"background:#0c0e13;color:#6b7280;font:14px sans-serif;display:grid;place-items:center;height:90vh;margin:0\">Local video is not configured\u003c/body>","Video locale QC5":"QC5 local video","Video in diretta della camera":"Live camera video","Controlli del lettore":"Player controls","Attiva audio":"Enable audio","Disattiva audio":"Disable audio","Audio disattivato":"Audio disabled","Zoom digitale":"Digital zoom","Zoom digitale ":"Digital zoom ","Zoom digitale 1×; ripristina inquadratura":"Digital zoom 1×. Reset framing","; ripristina inquadratura":". Reset framing","Riduci zoom digitale":"Zoom out","Aumenta zoom digitale":"Zoom in","Ripristina inquadratura":"Reset framing","Schermo intero":"Fullscreen","Ascolta":"Listen","In attesa dell’audio della camera…":"Waiting for camera audio…","La camera non sta inviando audio":"The camera is not sending audio","Ascolto locale attivo":"Local audio enabled","Apertura audio locale…":"Connecting to local audio…","Ricollegamento audio…":"Reconnecting audio…","Audio sospeso mentre parli":"Audio paused while you talk","Il browser non ha attivato l’audio":"The browser could not start audio","Interfono disconnesso":"Intercom disconnected","Pacchetto audio non valido":"Invalid audio packet","Ripristino del lettore video…":"Resetting the video player…","Questo browser non supporta il video locale H.264":"This browser does not support local H.264 video","Ricollegamento del flusso video…":"Reconnecting the video stream…","Video dal vivo":"Live video","Stato del movimento non disponibile":"Motion status unavailable","Il controllo del movimento sarà disponibile con il firmware locale. Il programma originale della camera è ancora installato.":"Motion controls require the local camera firmware.","Piano personalizzato o rilevamento persone presente: impostazioni conservate.":"Existing schedule or person-detection settings kept.","Rilevamento nella camera e registrazione degli eventi abilitati.":"On-camera motion detection and event recording enabled.","Registrazione su movimento disabilitata.":"Motion recording disabled."," Il filmato termina dopo {seconds} secondi senza movimento.":" The clip ends after {seconds} seconds without motion."," Evento fermato manualmente: si riattiva dopo che la scena torna ferma.":" Event stopped manually. Detection resumes after the scene is still."," È attiva anche la registrazione continua: vengono conservate tutte le riprese.":" Continuous recording is also enabled. All footage is kept.","Esito non disponibile":"Result unavailable","Richiesta non riuscita: ricarica la pagina":"Request failed. Reload the page.","Stato non disponibile":"Status unavailable","■ Ferma registrazione continua":"■ Stop continuous recording","● Registra continuamente":"● Record continuously","Registrazione su movimento":"Motion recording","In registrazione":"Recording","In attesa del registratore":"Waiting for the recorder","Piano personalizzato conservato. ":"Existing schedule kept. ","Registrazione continua abilitata. ":"Continuous recording enabled. ","Registrazione su movimento in corso. ":"Motion recording in progress. ","Evento fermato: in attesa che la scena torni ferma. ":"Event stopped. Waiting for the scene to become still. ","Registrazione continua disabilitata. ":"Continuous recording disabled. ","SD: {free} MB liberi su {total} MB. ":"SD: {free} MB free of {total} MB. ","SD non pronta. ":"SD card not ready. ","Durata massima dei segmenti: {minutes} minuti. Destinazione: {destination}.":"Maximum segment length: {minutes} minutes. Destination: {destination}.","Trasferimenti aggiornati":"Transfers up to date","Invio del segmento al NAS":"Sending the segment to the NAS","Trasferimento non riuscito: nuovo tentativo automatico":"Transfer failed. Retrying automatically.","In attesa di memoria libera":"Waiting for available memory","In attesa della SD":"Waiting for the SD card","Ora della camera da impostare":"Set the camera clock","In attesa di un video completato":"Waiting for a finished recording","Avvio del trasferimento":"Starting the transfer","Trasferimento in attesa":"Transfer pending","Trasferimento remoto non attivo in questa revisione":"Remote transfer unavailable in this release",". I file restano sulla SD.":". Files are kept on the SD card.","Elenco non disponibile":"Recordings unavailable","Nessun video completato. Il segmento in corso comparirà alla chiusura.":"No completed recordings. The current segment will appear when it closes.","Riproduci":"Play","Scarica":"Download","Elimina":"Delete","Sono mostrati i 64 video completati più recenti.":"Showing the 64 most recent completed recordings.","Preparazione del lettore…":"Preparing the player…","Filmato oltre 32 MB: usa Scarica per aprirlo nel tuo lettore.":"This recording exceeds 32 MB. Download it to play it locally.","Il browser non legge questo formato: usa Scarica e aprilo in VLC.":"This browser cannot play the format. Download the file and open it in VLC.","Lettore non disponibile":"Player unavailable","Camera occupata: chiudi il filmato e riprova.":"Camera busy. Close playback and try again.","Filmato troppo grande: usa Scarica.":"This recording is too large. Download it to play it locally.","Caricamento del filmato: ":"Loading recording: ","Filmato non disponibile: chiudi il lettore e riprova.":"Recording unavailable. Close the player and try again.","Filmato caricato. Premi Play per riprodurlo.":"Recording loaded. Press Play to start.","Caricamento interrotto: chiudi il lettore e riprova.":"Loading stopped. Close the player and try again.","Eliminare {name} dalla SD?":"Delete {name} from the SD card?","/ configurazione locale":"/ local setup","Caricamento delle reti…":"Loading networks…","Collega la telecamera":"Connect the camera","al tuo Wi-Fi":"to your Wi-Fi","Configura il Wi-Fi · QC5":"Wi-Fi setup · QC5","Connetti al Wi-Fi":"Connect to Wi-Fi","Inserisci il nome e la password della rete di casa. La configurazione avviene direttamente sulla telecamera.":"Enter your home network name and password. Setup runs directly on the camera.","La rete non ha una password":"This network has no password","Le credenziali vengono conservate dopo una connessione riuscita. Se la rete non è disponibile, la telecamera torna in modalità hotspot.":"The camera saves credentials after a successful connection. It returns to hotspot mode if the network becomes unavailable.","Mostra":"Show","Nascondi":"Hide","Nome della rete":"Network name","Nome della rete nascosta":"Hidden network name","Password Wi-Fi":"Wi-Fi password","Puoi anche mostrare alla telecamera il tuo codice QR Wi-Fi.":"You can also show your Wi-Fi QR code to the camera.","Rete Wi-Fi":"Wi-Fi network","Verifica della telecamera…":"Checking the camera…","Seleziona la tua rete":"Choose your network","segnale forte":"strong signal","segnale medio":"fair signal","segnale debole":"weak signal","Rete nascosta o non presente…":"Hidden or unlisted network…","Inserisci il nome della rete":"Enter the network name","Pronta. Scegli la rete Wi-Fi da utilizzare.":"Ready. Choose the Wi-Fi network to use.","Wi-Fi salvato nella telecamera; la SD non è scrivibile.":"Wi-Fi saved on the camera. The SD card is read-only.","Wi-Fi salvato sulla SD. Il salvataggio interno della telecamera è ancora in attesa.":"Wi-Fi saved on the SD card. Saving to internal storage is pending.","Wi-Fi connesso, ma il salvataggio non è confermato. Controlla che la SD sia scrivibile.":"Wi-Fi connected. Check that the SD card is writable to save the settings.","La configurazione Wi-Fi non è attiva in questa modalità.":"Wi-Fi setup is unavailable in this mode.","Tentativo non avviato. Attendi qualche secondo e riprova.":"Connection attempt did not start. Wait a few seconds and try again.","Scegli la tua rete Wi-Fi e inserisci la password.":"Choose your Wi-Fi network and enter its password.","Pronta per la configurazione.":"Ready for setup.","Telecamera non raggiungibile. Verifica la rete Wi-Fi a cui sei collegato.":"Camera unreachable. Check which Wi-Fi network you are connected to.","Scegli una rete. La password deve contenere da 8 a 63 byte.":"Choose a network. The password must be 8 to 63 bytes long.","Avvio della connessione…":"Starting the connection…","Se l’hotspot scompare, torna sulla rete scelta. Altrimenti attendi e riprova.":"If the hotspot disappears, reconnect to the selected network. Otherwise wait and try again.","Per usare il microfono, apri l’indirizzo HTTPS configurato nel tuo reverse proxy.":"To use your microphone, open the HTTPS address configured in your reverse proxy.","Il browser non supporta la trasmissione audio richiesta.":"This browser does not support the required audio transmission.","Tieni premuto per parlare · massimo 30 secondi":"Hold to talk · up to 30 seconds","Avvio interfono non completato":"Could not start the intercom","Apertura microfono…":"Opening microphone…","Microfono disconnesso":"Microphone disconnected","Elaborazione audio non supportata dal browser":"This browser does not support audio processing","Attendi il collegamento del video prima di parlare":"Wait for live video to connect before talking","La camera non risponde all’interfono":"The camera did not respond to the intercom","Formato audio non compatibile":"Unsupported audio format","Connessione interfono non disponibile":"Intercom connection unavailable","Elaborazione audio interrotta":"Audio processing stopped","Rete lenta: trasmissione interrotta":"Slow network. Audio transmission stopped.","Stai parlando · rilascia per ascoltare":"Talking · release to listen","Limite di 30 secondi raggiunto":"30-second limit reached","Accesso al microfono non consentito":"Microphone access denied","Microfono non disponibile":"Microphone unavailable","Trasmissione annullata":"Transmission cancelled","Attivazione disponibile con il programma locale privo delle notifiche cloud":"Activation requires the local firmware with cloud notifications disabled","Azione non valida":"Invalid action","Comando mancante o non valido":"Missing or invalid command","Comando non ancora collegato al firmware locale":"Command unavailable in the local firmware","Comando non supportato":"Unsupported command","Configurazione troppo lunga":"Configuration is too long","Connessione in avvio. Se l'hotspot scompare, torna sulla rete Wi-Fi scelta. Con una password errata l'hotspot ritorna.":"Starting the connection. When the hotspot disappears, reconnect to the selected Wi-Fi network. If the password is wrong, the hotspot will return.","Controllo del registratore non pronto":"Recorder controls are not ready","File non valido":"Invalid file","Identita della camera non disponibile":"Camera identity unavailable","Il registratore sta usando il file":"The recorder is using this file","Impostazioni movimento non valide":"Invalid motion settings","Nome preset non valido":"Invalid preset name","Piano personalizzato o rilevamento persone presente: modifica annullata":"Existing schedule or person-detection settings found. Change cancelled.","Registratore nativo non raggiungibile":"Camera recorder unreachable","Registrazioni sulla SD non disponibili":"SD recordings unavailable","Rilevatore nativo non raggiungibile":"Camera motion detector unreachable","SD non leggibile":"Cannot read SD card","SD o cartella preset non disponibile":"SD card or preset folder unavailable","SSID o password non validi":"Invalid SSID or password","Stato SD non disponibile":"SD status unavailable","Stato movimento non leggibile":"Cannot read motion status","Video assente o ancora in scrittura":"Recording missing or still being written","Registrazione eliminata":"Recording deleted","File cambiato: riprova":"File changed. Try again.","Registrazione fermata; nuovi eventi dopo che la scena torna ferma":"Recording stopped. New events can start once the scene is still.","Registrazione continua abilitata":"Continuous recording enabled","Registrazione continua disabilitata":"Continuous recording disabled","Modifica non confermata: controlla SD e piano di registrazione":"Change not confirmed. Check the SD card and recording schedule.","Modifica non confermata: impostazioni precedenti ripristinate":"Change not confirmed. Previous settings restored.","Modifica incompleta: ricontrolla lo stato del movimento":"Incomplete change. Check motion status again.","Rilevamento e registrazione su movimento abilitati nella camera":"Motion detection and event recording enabled on the camera","Registrazione su movimento disabilitata":"Motion recording disabled","Movimento locale completato":"Movement complete","Comando o arresto non confermato":"Movement or stop command not confirmed","Luce aggiornata":"Light state updated","Stato luce non confermato":"Light state not confirmed","Modalita infrarossi aggiornata":"Infrared mode updated","Modalita non confermata":"Mode not confirmed","Credenziali SD gia presenti nella camera":"The camera already has these Wi-Fi credentials","Credenziali SD inviate al Wi-Fi":"SD credentials sent to the Wi-Fi driver","SSID vuoto: mantengo il Wi-Fi originale":"SSID is empty. Keeping the saved network.","Configurazione o collegamento locale non valido":"Invalid configuration or local connection","Preset non disponibile":"Preset unavailable","Eliminazione nativa non confermata":"Preset deletion not confirmed by the camera","Stato dopo eliminazione non confermato":"Camera status not confirmed after deletion","Persistenza eliminazione non confermata":"Could not confirm saved preset deletion","Il firmware mantiene ancora il preset":"The camera still has this preset","Preset eliminato":"Preset deleted","Errore scrittura preset":"Could not write the preset","Preset assente o di una versione precedente":"Preset missing or from an older version","Richiamo preset inviato":"Preset recall sent","Camera locale non disponibile":"Local camera unavailable","Elenco preset nativo non disponibile":"Camera preset list unavailable","Tutti i 16 preset sono occupati":"All 16 preset slots are in use","Creazione preset non disponibile":"Cannot create a preset","SD non scrivibile":"SD card is read-only","Salvataggio nativo non confermato":"Camera did not confirm saving the preset","Il firmware non ha confermato il preset":"Camera did not confirm the preset","Preset salvato sulla SD":"Preset saved to the SD card","# Abilita i pacchetti in configuration.yaml con queste righe:\n":"# Enable packages in configuration.yaml with these lines:\n","# Se homeassistant esiste già, aggiungi packages al blocco esistente.\n":"# If homeassistant already exists, add packages to the existing section.\n","# Controlla la configurazione e riavvia Home Assistant.\n":"# Check the configuration and restart Home Assistant.\n","# Negli Strumenti per sviluppatori > Azioni cerca: ":"# In Developer tools > Actions, find: ","# Prima carica il pacchetto dei comandi e verifica questa azione: ":"# First load the command package and verify this action: ","# Dashboard: incolla lo YAML della scheda in Aggiungi scheda > Manuale.\n":"# Dashboard: paste the card YAML in Add card > Manual.\n","# Video: aggiungi Generic Camera da Impostazioni > Dispositivi e servizi.\n":"# Video: add Generic Camera in Settings > Devices & services.\n","# Sorgente flusso: ":"# Stream source: ","\n# Trasporto RTSP: TCP. Immagine fissa: lascia vuoto.\n":"\n# RTSP transport: TCP. Leave the still image field empty.\n","# La funzione stream deve essere attiva (inclusa in default_config).\n":"# Enable the stream integration, which is included in default_config.\n","# IR segue il modo Giorno/Notte: non è un comando indipendente del LED IR.\n\n":"# IR follows the day/night mode.\n\n","\n        then:\n          - stop: \"Comando camera non valido\"\n            error: true\n":"\n        then:\n          - stop: \"Invalid camera command\"\n            error: true\n","      - if: \"{{ camera_response.status != 200 or camera_response.content is not mapping or not camera_response.content.get('ok', false) }}\"\n        then:\n          - stop: \"La camera non ha confermato il comando\"\n            error: true\n\n":"      - if: \"{{ camera_response.status != 200 or camera_response.content is not mapping or not camera_response.content.get('ok', false) }}\"\n        then:\n          - stop: \"The camera did not confirm the command\"\n            error: true\n\n","Wi-Fi salvato sulla SD.":"Wi-Fi saved on the SD card.","Connessione non riuscita. Controlla rete e password e riprova.":"Connection failed. Check the network and password, then try again."}}});
+ </script>
+ <script src="listen.js"></script><script src="media.js"></script><script>
+-document.getElementById('fullscreen').addEventListener('click',function(){var p=document.fullscreenElement?document.exitFullscreen&&document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(function(){})});
++document.getElementById('fullscreen').addEventListener('click',function(){var p=document.fullscreenElement?document.exitFullscreen&&document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(function(){if(parent!==window){const status=parent.document.getElementById('video-status');if(status)status.textContent=document.documentElement.lang==='en'?'Fullscreen not available in this browser':'Schermo intero non disponibile nel browser'};this.title=document.documentElement.lang==='en'?'Fullscreen unavailable':'Schermo intero non disponibile'}.bind(this))});
+ /* QC5_DIGITAL_ZOOM: browser-only crop; no camera command or extra stream. */
+ (function(){
+  var video=document.getElementById('video'),view=document.getElementById('viewport'),minus=document.getElementById('zoom-out'),plus=document.getElementById('zoom-in'),reset=document.getElementById('zoom-reset');
+--- a/usr/share/qc5/www/media.js
++++ b/usr/share/qc5/www/media.js
+@@ -26,7 +26,9 @@
+  parentCall('qc5MediaTransport',!releaseAudio);
+  queue=[];bytes=0;buffer=null;media=null;video.removeAttribute('src');video.load();if(url){URL.revokeObjectURL(url);url=null;}
+ }
+-function recover(text){if(closed)return;cleanup();state(text||qc5Text("Ricollegamento video…"));timer=setTimeout(connect,Math.min(5000,750+retry++*500));}
++function recover(text){if(closed)return;cleanup();
++ if(!text&&retry>=2)text=document.documentElement.lang==='en'?'Live unavailable. Pause any other live view. Retrying…':'Diretta non disponibile. Sospendi eventuali altre dirette. Riprovo…';
++ state(text||qc5Text("Ricollegamento video…"));timer=setTimeout(connect,Math.min(5000,750+retry++*500));}
+ function append(){
+  if(!buffer||buffer.updating||closed)return;
+  try{
+--- a/usr/share/qc5/www/motion.js
++++ b/usr/share/qc5/www/motion.js
+@@ -1,10 +1,10 @@
+ /* Native controls follow the QC5 status/config contract. */
+ var motionBusy=false,motionPollBusy=false,motionEnabled=false,motionToken='';
+ function motionCheckStatus(){
+- if(motionBusy||motionPollBusy)return;
++ if(cardIssue||motionBusy||motionPollBusy)return;
+  motionPollBusy=true;
+  cameraControlRequest('/api/motion/status',null,function(d){
+-  motionPollBusy=false;
++  motionPollBusy=false;if(cardIssue)return;
+   var label=document.getElementById('motion-status'),button=document.getElementById('motion-btn');
+   var m=d.ok&&d.motion;
+   motionToken=m&&m.local_only&&!m.custom_schedule&&d.token||'';
+--- a/usr/share/qc5/www/record.js
++++ b/usr/share/qc5/www/record.js
+@@ -19,9 +19,10 @@
+ }
+ var recLocalActive=false,recSD=true;
+ function recCheckStatus(){
++ if(cardIssue)return;
+  if(recPollBusy||recBusy)return;recPollBusy=true;
+  recRequest('status',null,function(d){
+-  recPollBusy=false;if(recBatch)return;
++  recPollBusy=false;if(recBatch||cardIssue)return;
+   var stat=document.getElementById('record-status'),button=document.getElementById('rec-btn');
+   var s=d.ok&&d.status;
+   recToken=s&&d.token||'';
+@@ -61,6 +62,7 @@
+  panel.scrollIntoView({block:'start'});recSettings();
+ }
+ function recLoadList(before){
++ if(cardIssue)return;
+  if(recListing||recBatch)return;
+  if(!Number.isInteger(recRevision)||!recToken){recDeferred=true;recCheckStatus();return}
+  const revision=recRevision,source=recSource;
+@@ -146,6 +148,7 @@
+ function ra(id){return document.getElementById('ra-'+id)}
+ function raText(it,en){return document.documentElement.lang==='en'?en:it}
+ function recSettings(clip,moveOnly){
++ if(cardIssue)return;
+  const dialog=document.getElementById('rec-dialog'),form=ra('form'),submit=ra('save');
+  if(dialog.open||recBusy)return;
+  if(!recToken){recCheckStatus();toast(raText('Attendi la risposta della camera.','Waiting for the camera.'),'err');return}
+@@ -286,6 +289,7 @@
+     const messages={
+      denied:raText('Sessione scaduta. Ricarica la pagina.','Session expired. Reload the page.'),
+      stale:raText('Impostazioni cambiate. Chiudi e riapri la finestra.','Settings changed. Close and reopen this window.'),
++     profile:raText('Configurazione non leggibile. Verifica config.txt.','Cannot read the profile. Check config.txt.'),
+      card:raText('microSD non disponibile. Verifica che sia inserita e scrivibile.','Check that a writable microSD is inserted.'),
+      fields:raText('Verifica indirizzo, credenziali e percorso relativo.','Check address, credentials and relative path.'),
+      reload:raText('Salvataggio non confermato. Riapri le impostazioni.','Save not confirmed. Reopen settings.'),
