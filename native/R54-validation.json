@@ -29,7 +29,7 @@
     "La payload R54 non viene scritta in native/installer/release.generated.h: quel file resta il registro dell'ultimo kit qualificato dal repository"
   ],
   "come_verificare": {
-    "catena": "python3 scripts/qc5-ricostruisci.py --base <payload R53> --kit <QC5-R54-SD estratto> --out <native-R54.img>",
+    "catena": "python3 tools/qc5_ricostruisci.py --base <payload R53> --kit <QC5-R54-SD estratto> --out <native-R54.img>",
     "impronta_su_camera": "md5sum /dev/mtd0ro deve dare 3604de322382b571482fafc949d680a6",
     "perche_non_basta_uname": "uname -r vale 7.3.1-qc5-sd-tiny per tutte le release native"
   }
